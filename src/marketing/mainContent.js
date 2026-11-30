@@ -54,6 +54,19 @@ export const MAP_PARTNER = {
 };
 
 export const PROMOTIONS = [
+    // 서울 여행 기획: 외국인(한국 문화 체험) / 국내(서울 근교 당일치기) 공개 일정 모음으로
+    {
+        id: 'seoul-culture', theme: 'navy', label: 'Seoul · 서울 여행',
+        title: '한복 입고 고궁 산책부터 시장 먹방까지, 서울 문화 체험 일정',
+        description: 'Korean culture trips in Seoul — palaces in hanbok, hanok alleys and street food. 바로 가져가서 내 일정으로 고쳐 쓰세요.',
+        linkLabel: '서울 일정 보기 · See itineraries', path: '/explore?city=Seoul',
+    },
+    {
+        id: 'seoul-daytrip', theme: 'teal', label: '서울 근교',
+        title: '이번 주말 어디 가지? 서울 근교 당일치기 코스',
+        description: '가평·양평·파주·수원까지, 차로 1~2시간 거리 명소를 하루 동선으로 묶었어요. "이 일정으로 시작하기"로 바로 내 일정에.',
+        linkLabel: '근교 코스 보기', path: '/explore?city=Seoul',
+    },
     {
         id: 'group-plan', theme: 'teal', label: '모임 기능',
         title: '친구랑 여행 가요? 모임으로 함께 정해요',
