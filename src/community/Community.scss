@@ -293,15 +293,6 @@ $community-like: #e0575b;
         color: #fff;
     }
 
-    // 추천에 없는 장소 찾기 + 나만 아는 장소 등록
-    .spot-toolbar__actions {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 6px;
-        width: 100%;
-    }
-
     .spot-toolbar__register {
         align-self: center;
         border-color: $community-primary;

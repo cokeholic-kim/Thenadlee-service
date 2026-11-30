@@ -7,7 +7,7 @@ import { toast, toastError, confirmDialog } from '../ui/feedback';
 
 /**
  * 지도 화면 추천 장소 팝업 상태와 동작 (상세 보기, 등록·수정, 삭제, 신고)
- *   modal: { type: 'detail'|'form'|'report'|'place', spot, extra }
+ *   modal: { type: 'detail'|'form'|'report', spot, extra }
  *     extra: 등록 창에 미리 채울 { name, position } (지도 말풍선의 "추천 장소로 등록")
  */
 const useSpotActions = (cityName) => {

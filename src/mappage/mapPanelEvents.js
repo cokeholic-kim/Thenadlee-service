@@ -55,7 +55,7 @@ const eventChannel = (name) => ({
     },
 });
 
-// 이름으로 찾은 장소를 지도 위 말풍선으로 보여 주기 (장소 찾기 창 → 지도)
+// 지도 위 검색창에서 고른 장소를 지도 위 말풍선으로 보여 주기
 const placePopupChannel = eventChannel('map-place-popup-request');
 export const requestPlacePopup = placePopupChannel.request;
 export const usePlacePopupRequest = placePopupChannel.useRequest;

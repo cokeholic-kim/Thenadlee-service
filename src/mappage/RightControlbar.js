@@ -45,7 +45,7 @@ const TagFilter = ({ tags, value, onChange }) => (tags.length === 0 ? null : (
     </div>
 ));
 
-const SpotToolbar = ({ filters, onRegister, onFind }) => (
+const SpotToolbar = ({ filters, onRegister }) => (
     <div className="spot-toolbar">
         <div className="spot-toolbar__filters">
             {SPOT_FILTERS.map((option) => (
@@ -55,10 +55,7 @@ const SpotToolbar = ({ filters, onRegister, onFind }) => (
         </div>
         <CategoryFilter categories={filters.categories} value={filters.category} onChange={filters.setCategory} />
         <TagFilter tags={filters.tags} value={filters.tag} onChange={filters.setTag} />
-        <div className="spot-toolbar__actions">
-            <button type="button" className="spot-toolbar__register" onClick={onFind}>🔍 추천에 없는 장소 찾기</button>
-            <button type="button" className="spot-toolbar__register" onClick={onRegister}>+ 나만 아는 장소 등록</button>
-        </div>
+        <button type="button" className="spot-toolbar__register" onClick={onRegister}>+ 나만 아는 장소 등록</button>
     </div>
 );
 
@@ -111,7 +108,7 @@ function RightControlPage({ place, onLocate, highlightId, mobileHidden }) {
                     <p>추천장소</p>
                 </div>
                 <GroupMapBanner />
-                <SpotToolbar filters={filters} onRegister={() => actions.open('form')} onFind={() => actions.open('place')} />
+                <SpotToolbar filters={filters} onRegister={() => actions.open('form')} />
                 <ul className=" RightControlbar_contents">
                     {filters.visible.map((d)=><AddSpot key={d.id} spot={d} onLocate={onLocate} isLocated={highlightId === d.id} onOpen={(spot) => actions.open('detail', spot)}/>)}
                 </ul>

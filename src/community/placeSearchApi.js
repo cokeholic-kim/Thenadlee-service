@@ -55,24 +55,24 @@ const fromGoogleDetail = (place) => ({
 });
 
 // 카카오: 반경 제한(최대 20km)을 두면 제주처럼 넓은 여행지의 장소가 빠지므로 범위 없이 정확도순, 중심은 정렬 기준점으로만
-const searchKakao = (keyword, center) => new Promise((resolve, reject) => {
+const searchKakao = (keyword, center, limit) => new Promise((resolve, reject) => {
     const { services, LatLng } = window.kakao.maps;
     new services.Places().keywordSearch(keyword, (data, status) => {
-        if (status === services.Status.OK) return resolve(data.slice(0, MAX_RESULTS).map(fromKakao));
+        if (status === services.Status.OK) return resolve(data.slice(0, limit).map(fromKakao));
         return status === services.Status.ZERO_RESULT ? resolve([]) : reject(new Error(status));
     }, { location: new LatLng(center.lat, center.lng) });
 });
 
-const searchGoogle = async (keyword, center) => {
+const searchGoogle = async (keyword, center, limit) => {
     const { places } = await window.google.maps.places.Place.searchByText({
-        textQuery: keyword, fields: GOOGLE_FIELDS, language: SEARCH_LANGUAGE, maxResultCount: MAX_RESULTS,
+        textQuery: keyword, fields: GOOGLE_FIELDS, language: SEARCH_LANGUAGE, maxResultCount: limit,
         locationBias: { center, radius: GOOGLE_BIAS_RADIUS_METERS },
     });
     return places.filter((place) => place.location).map(fromGoogle);
 };
 
 /** 검색 실패(키·API 설정 문제 등)는 예외로 넘김 → 화면에서 "지도를 눌러 정해 주세요" 안내 */
-export const searchPlaces = (provider, keyword, center) => (provider === MAP_PROVIDERS.KAKAO ? searchKakao : searchGoogle)(keyword, center);
+export const searchPlaces = (provider, keyword, center, limit = MAX_RESULTS) => (provider === MAP_PROVIDERS.KAKAO ? searchKakao : searchGoogle)(keyword, center, limit);
 
 // 카카오 지도에서 누른 위치 근처 장소: 카카오 지도는 기본 장소 표시를 누른 정보를 주지 않아서, 누른 좌표 주변을 거리순으로 찾음
 //   관광명소·음식점·카페·문화시설·숙박·대형마트·지하철역 분류 + 분류 없는 장소(시장·공원 등)는 이름 검색

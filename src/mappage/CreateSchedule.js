@@ -10,6 +10,7 @@ import MobilePanelTabs from "./MobilePanelTabs";
 import { MAP_PANELS, useMapPanelRequest } from "./mapPanelEvents";
 import useMapPlacePopup from "./useMapPlacePopup";
 import PlacePopup, { PlacePopupLoading } from "../community/PlacePopup";
+import MapSearchBar from "./MapSearchBar";
 import { setTravelMode } from "../modules/itinerary";
 import { departureTimeOfDay } from "../itinerary/tripDates";
 import MapView from "../map/MapView";
@@ -55,7 +56,7 @@ const usePlacePopupProps = (provider, cityName) => {
   return { popup: popup && { position: popup.position, content }, onPointClick, onPlaceClick, focus: popup?.pan ? popup.position : undefined };
 };
 
-const MapArea = ({ provider, center, places, route, highlight, areaRef, cityName, monthList, toolbar, panel, onPanel }) => {
+const MapArea = ({ provider, center, places, route, highlight, onLocate, areaRef, cityName, monthList, toolbar, panel, onPanel }) => {
   const dispatch = useDispatch();
   const popupProps = usePlacePopupProps(provider, cityName);
   const markers = useMemo(() => places.map((spot, index) => ({ lat: spot.lat, lng: spot.lon, label: spot.spotName, color: categoryColor(spot.category), badge: index + 1 })), [places]);
@@ -66,6 +67,7 @@ const MapArea = ({ provider, center, places, route, highlight, areaRef, cityName
       {/* 경로 패널은 지도 크기 기준으로 띄움 (휴대폰에서 아래에 붙는 여행 tip 과 겹치지 않게) */}
       <div className="map-area__map">
         {toolbar}
+        <MapSearchBar provider={provider} center={center} onLocate={onLocate}/>
         <MapView provider={provider} center={center} markers={markers} lines={lines} fitTo={markers} highlight={highlight}
           className="map-container" style={MAP_STYLE} {...popupProps}/>
         <RoutePanel travelMode={travelMode} onChangeMode={(mode) => dispatch(setTravelMode(mode))}
@@ -100,7 +102,7 @@ const ScheduleMap = ({ place, marker, month, provider, toolbar }) => {
   return (
     <>
       <LeftControlbar place={place} monthList={month} mobileHidden={panel !== MAP_PANELS.PLAN} route={route}/>
-      <MapArea provider={provider} center={center} places={places} route={route} highlight={highlight} areaRef={areaRef}
+      <MapArea provider={provider} center={center} places={places} route={route} highlight={highlight} onLocate={locate} areaRef={areaRef}
         cityName={place.name} monthList={month} toolbar={toolbar} panel={panel} onPanel={show}/>
       <RightControlbar marker={marker} place={place} onLocate={locate} highlightId={highlight?.id} mobileHidden={panel !== MAP_PANELS.SPOTS}/>
     </>
