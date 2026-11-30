@@ -19,6 +19,10 @@ export const logout = () =>
 export const fetchMe = () =>
     axios.get(`${API_URL}/me`).then(unwrap);
 
+// 로그인 상태 { loggedIn, user } (로그인하지 않아도 200 → 검색 로봇이 "접근 제한된 리소스"로 보지 않음)
+export const fetchSession = () =>
+    axios.get(`${API_URL}/session`).then(unwrap);
+
 export const resetPassword = (form) =>
     axios.post(`${API_URL}/resetPassword`, form).then(unwrap);
 
