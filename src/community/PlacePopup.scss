@@ -156,3 +156,59 @@ $popup-tail: 10px;
         color: #fff;
     }
 }
+
+// 정보 + 오른쪽 사진 (사진은 Google 장소만)
+.place-popup__body {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.place-popup__facts {
+    flex: 1;
+    min-width: 0;
+}
+
+.place-popup__rating {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    strong {
+        color: #e8590c;
+    }
+}
+
+.place-popup__stars {
+    color: #e8590c;
+    letter-spacing: -1px;
+}
+
+.place-popup__count {
+    color: var(--color-sub);
+    font-size: 12px;
+}
+
+.place-popup__photo {
+    flex-shrink: 0;
+    width: 84px;
+
+    img {
+        display: block;
+        width: 84px;
+        height: 84px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: #f2f2f2;
+    }
+}
+
+.place-popup__credit {
+    display: block;
+    overflow: hidden;
+    margin-top: 2px;
+    color: var(--color-sub);
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

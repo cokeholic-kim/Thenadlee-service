@@ -9,6 +9,9 @@ const GOOGLE_BIAS_RADIUS_METERS = 50000;
 // 전화번호 등은 더 비싼 요금 등급이라 받지 않음 (리뷰·영업시간은 Google 지도 링크로)
 const GOOGLE_FIELDS = ['id', 'displayName', 'location', 'formattedAddress', 'primaryTypeDisplayName'];
 const SEARCH_LANGUAGE = 'ko';
+// 장소 하나를 열 때만 평점·리뷰 수·사진도 받음 (요금 등급이 높아 이름 검색 목록에는 쓰지 않음)
+const GOOGLE_DETAIL_FIELDS = [...GOOGLE_FIELDS, 'rating', 'userRatingCount', 'photos'];
+const GOOGLE_PHOTO_SIZE = 240;
 // 카카오 분류는 "음식점 > 한식 > 육류,고기" 모양 → 마지막 단계만
 const KAKAO_CATEGORY_SEPARATOR = ' > ';
 
@@ -33,6 +36,22 @@ const fromGoogle = (place) => ({
     category: place.primaryTypeDisplayName || '',
     phone: '',
     position: { lat: place.location.lat(), lng: place.location.lng() },
+});
+
+// 첫 사진 + 사진 올린 사람 표시(Google 정책상 함께 보여 줘야 함)
+const googlePhoto = (photos) => {
+    const photo = photos?.[0];
+    if (!photo) return null;
+    const author = photo.authorAttributions?.[0];
+    return { url: photo.getURI({ maxWidth: GOOGLE_PHOTO_SIZE, maxHeight: GOOGLE_PHOTO_SIZE }), author: author?.displayName || '', authorUrl: author?.uri || '' };
+};
+
+// Google 장소 상세: 기본 정보 + 평점(rating)·리뷰 수(ratingCount)·사진(photo) (카카오는 공개 API 에 없어 null)
+const fromGoogleDetail = (place) => ({
+    ...fromGoogle(place),
+    rating: place.rating ?? null,
+    ratingCount: place.userRatingCount ?? null,
+    photo: googlePhoto(place.photos),
 });
 
 // 카카오: 반경 제한(최대 20km)을 두면 제주처럼 넓은 여행지의 장소가 빠지므로 범위 없이 정확도순, 중심은 정렬 기준점으로만
@@ -80,10 +99,10 @@ export const findKakaoPlacesNear = async (point, radius) => {
     return uniqueById(sorted).slice(0, NEARBY_MAX_RESULTS).map(fromKakao);
 };
 
-/** Google 지도에서 누른 장소(지도에 원래 있는 장소 표시)의 기본 정보 */
+/** Google 장소 하나의 정보 (지도에서 누른 장소 표시, 이름으로 찾아 고른 장소) — 평점·사진 포함 */
 export const fetchGooglePlace = async (placeId) => {
     const place = new window.google.maps.places.Place({ id: placeId, requestedLanguage: SEARCH_LANGUAGE });
-    await place.fetchFields({ fields: GOOGLE_FIELDS });
+    await place.fetchFields({ fields: GOOGLE_DETAIL_FIELDS });
     if (!place.location) throw new Error('NO_LOCATION');
-    return fromGoogle(place);
+    return fromGoogleDetail(place);
 };

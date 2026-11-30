@@ -33,7 +33,7 @@ const usePopupState = () => {
     const close = useCallback(() => setPopup(null), []);
     // pan: 이름으로 찾은 장소는 지도를 그 위치로 옮김 (지도에서 바로 누른 곳은 그대로)
     const show = useCallback((place, nearby = [], pan = false) => setPopup({ position: place.position, place, nearby, pan }), []);
-    const loadingAt = useCallback((position) => setPopup({ position, loading: true }), []);
+    const loadingAt = useCallback((position, pan = false) => setPopup({ position, loading: true, pan }), []);
     // 근처 칩을 누르면 그 장소로 바꾸고, 보던 장소는 근처 목록으로
     const select = useCallback((place) => setPopup((current) => ({ position: place.position, place,
         nearby: [current.place, ...current.nearby].filter((other) => other.id !== place.id) })), []);
@@ -59,11 +59,11 @@ const usePointLookup = (provider, state, begin) => useCallback((point) => {
 }, [provider, state, begin]);
 
 // Google 장소 표시 누름: 그 장소 기본 정보
-const usePlaceIdLookup = (state, begin) => useCallback((placeId, position) => {
+const usePlaceIdLookup = (state, begin) => useCallback((placeId, position, pan = false) => {
     const isLatest = begin();
-    state.loadingAt(position);
+    state.loadingAt(position, pan);
     fetchGooglePlace(placeId)
-        .then((place) => { if (isLatest()) state.show(place); })
+        .then((place) => { if (isLatest()) state.show(place, [], pan); })
         .catch(() => { if (isLatest()) { state.close(); toastError(LOAD_FAILED); } });
 }, [state, begin]);
 
@@ -73,7 +73,11 @@ const useMapPlacePopup = (provider) => {
     const { popup, actions } = usePopupState();
     const onPointClick = usePointLookup(provider, actions, begin);
     const onPlaceClick = usePlaceIdLookup(actions, begin);
-    usePlacePopupRequest((place) => { begin(); actions.show(place, [], true); });
+    // 이름으로 찾은 장소: Google 은 평점·사진까지 다시 불러오고, 카카오는 검색 결과 그대로
+    usePlacePopupRequest((place) => {
+        if (place.provider === MAP_PROVIDERS.GOOGLE) onPlaceClick(place.id, place.position, true);
+        else { begin(); actions.show(place, [], true); }
+    });
     return { popup, close: actions.close, select: actions.select, onPointClick, onPlaceClick };
 };
 

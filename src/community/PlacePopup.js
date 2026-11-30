@@ -46,8 +46,29 @@ const PopupHead = ({ place, links, onClose }) => (
     </div>
 );
 
+// 평점·리뷰 수 (Google 만, 카카오는 공개 API 에 없어 표시하지 않음)
+const RATING_STARS = 5;
+const PopupRating = ({ rating, count }) => (rating == null ? null : (
+    <p className="place-popup__rating" aria-label={`평점 ${rating}점, 리뷰 ${count ?? 0}개`}>
+        <strong>{rating.toFixed(1)}</strong>
+        <span className="place-popup__stars" aria-hidden="true">{'★'.repeat(Math.round(rating))}{'☆'.repeat(RATING_STARS - Math.round(rating))}</span>
+        {count != null && <span className="place-popup__count">({count.toLocaleString()})</span>}
+    </p>
+));
+
+// 대표 사진 + 올린 사람 (Google 정책상 사진과 함께 표시)
+const PopupPhoto = ({ photo, detailUrl }) => (
+    <div className="place-popup__photo">
+        <a href={detailUrl} target="_blank" rel="noopener noreferrer"><img src={photo.url} alt="" /></a>
+        {photo.author && (photo.authorUrl
+            ? <a className="place-popup__credit" href={photo.authorUrl} target="_blank" rel="noopener noreferrer">{photo.author}</a>
+            : <span className="place-popup__credit">{photo.author}</span>)}
+    </div>
+);
+
 const PopupFacts = ({ place, links }) => (
     <div className="place-popup__facts">
+        <PopupRating rating={place.rating} count={place.ratingCount} />
         {place.category && <p className="place-popup__category">{place.category}</p>}
         {place.address && <p>{place.address}</p>}
         {place.jibunAddress && <p className="place-popup__sub">(지번) {place.jibunAddress}</p>}
@@ -95,7 +116,10 @@ const PlacePopup = ({ place, nearby = [], cityName, onSelect, onClose }) => {
     return (
         <div className="place-popup" role="dialog" aria-label={`${place.name} 정보`}>
             <PopupHead place={place} links={links} onClose={onClose} />
-            <PopupFacts place={place} links={links} />
+            <div className="place-popup__body">
+                <PopupFacts place={place} links={links} />
+                {place.photo && <PopupPhoto photo={place.photo} detailUrl={links.detail} />}
+            </div>
             <NearbyChips nearby={nearby} onSelect={onSelect} />
             <PopupActions place={place} cityName={cityName} onClose={onClose} />
         </div>
