@@ -72,3 +72,7 @@ export const addSpotTag = (spotId, name) =>
 
 export const removeSpotTag = (spotId, tagKey) =>
     axios.post(`${API_URL}/spots/${spotId}/tags/${encodeURIComponent(tagKey)}/delete`).then(unwrap);
+
+// 지도에서 찾은 장소(추천 장소에 없는 곳)를 일정에 담기 → 담을 장소 { id, spotName, lat, lon, source: 'PLACE', placeProvider, placeId }
+export const addExternalPlace = (cityName, place) =>
+    axios.post(`${API_URL}/cities/${cityName}/places`, place).then(unwrap);

@@ -7,7 +7,7 @@ import { legsToLines } from "../route/legsToLines";
 import RoutePanel from "../route/RoutePanel";
 import MonthDesc from "./MonthDesc";
 import MobilePanelTabs from "./MobilePanelTabs";
-import { MAP_PANELS, useMapPanelRequest } from "./mapPanelEvents";
+import { MAP_PANELS, requestPlaceLookup, useMapPanelRequest } from "./mapPanelEvents";
 import { setTravelMode } from "../modules/itinerary";
 import { departureTimeOfDay } from "../itinerary/tripDates";
 import MapView from "../map/MapView";
@@ -56,7 +56,7 @@ const MapArea = ({ provider, center, places, route, highlight, areaRef, cityName
       <div className="map-area__map">
         {toolbar}
         <MapView provider={provider} center={center} markers={markers} lines={lines} fitTo={markers} highlight={highlight}
-          className="map-container" style={MAP_STYLE}/>
+          className="map-container" style={MAP_STYLE} onPlaceClick={requestPlaceLookup}/>
         <RoutePanel travelMode={travelMode} onChangeMode={(mode) => dispatch(setTravelMode(mode))}
           legs={legs} places={places} loading={loading}/>
       </div>

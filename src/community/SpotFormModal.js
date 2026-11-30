@@ -16,13 +16,14 @@ import { toast, toastError } from '../ui/feedback';
 // 서버 설정(community.maxSpotImages)과 같은 값
 const MAX_PHOTOS = 3;
 
-const toForm = (spot) => ({
-    name: spot?.spotName || '',
+// prefill: 지도에서 찾은 장소를 추천 장소로 등록할 때 이름·위치 미리 채움
+const toForm = (spot, prefill = null) => ({
+    name: spot?.spotName || prefill?.name || '',
     category: spot?.category || '',
     tags: [],
     isNew: !spot,
     description: spot?.description || '',
-    position: spot ? { lat: spot.lat, lng: spot.lon } : null,
+    position: spot ? { lat: spot.lat, lng: spot.lon } : (prefill?.position || null),
     imageUrls: spot?.source === 'USER' ? spot.images : [],
 });
 
@@ -107,7 +108,7 @@ const SpotForm = ({ initial, center, provider, saving, onSubmit }) => {
 };
 
 // 여행자 추천장소 등록(spot 없음)·수정(내가 등록한 spot)
-const SpotFormModal = ({ cityName, center, provider, spot, onClose, onSaved }) => {
+const SpotFormModal = ({ cityName, center, provider, spot, prefill, onClose, onSaved }) => {
     const isLogin = useSelector((state) => state.logincheck.isLogin);
     const { saving, save } = useSpotSave(cityName, spot, onSaved);
     return (
@@ -116,7 +117,7 @@ const SpotFormModal = ({ cityName, center, provider, spot, onClose, onSaved }) =
             {isLogin && (
                 <>
                     {!spot && <p className="map-modal__message">등록한 장소는 "여행자 추천"으로 바로 공개되고 닉네임이 함께 표시돼요.</p>}
-                    <SpotForm initial={toForm(spot)} center={center} provider={provider} saving={saving} onSubmit={save} />
+                    <SpotForm initial={toForm(spot, prefill)} center={center} provider={provider} saving={saving} onSubmit={save} />
                 </>
             )}
         </MapModal>

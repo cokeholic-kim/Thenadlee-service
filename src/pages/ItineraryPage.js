@@ -18,12 +18,20 @@ import ItineraryReactions from './ItineraryReactions';
 import { trackEvent } from '../analytics/analytics';
 import { toggleItineraryVisibility } from '../itinerary/visibilityToggle';
 import './ItineraryPage.scss';
+import { EXTERNAL_SOURCE, spotMapLink } from '../community/externalPlace';
+
+// 지도에서 찾아 담은 장소(추천 장소에 없는 곳)는 리뷰·사진을 그 지도에서 보도록 링크
+const ExternalPlaceLink = ({ item }) => {
+    const link = spotMapLink({ ...item, source: EXTERNAL_SOURCE });
+    return link && <a className="itinerary-page__place-link" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}에서 보기 ↗</a>;
+};
 
 const SpotCard = ({ item, order }) => (
     <li className="itinerary-page__spot">
         {item.imageUrl ? <img src={item.imageUrl} alt={item.spotName} loading="lazy" referrerPolicy="no-referrer" /> : <div className="itinerary-page__noimg" aria-hidden="true">📍</div>}
         <div>
             <strong>{order}. {item.spotName}</strong>
+            <ExternalPlaceLink item={item} />
             {item.memo && <p>{item.memo}</p>}
         </div>
     </li>

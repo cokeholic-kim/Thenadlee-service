@@ -6,6 +6,7 @@ import { resetItinerary, setItineraryInfo } from '../modules/itinerary';
 import { getApiErrorMessage } from '../util/apiError';
 import { toast, toastError } from '../ui/feedback';
 import { clearMapDraft } from './mapDraft';
+import { isExternalPlace } from '../community/externalPlace';
 
 // 저장된 머무는 시간 → { 장소 번호: 분 } (비어 있는 장소는 화면 기본값)
 const stayMinutesOf = (days) => Object.fromEntries(days.flatMap((day) => day.items)
@@ -31,10 +32,10 @@ const startFresh = (dispatch) => {
     dispatch(setDayCount(1));
 };
 
-// 담아 두었던 일정 되살리기: 그사이 삭제·숨김된 장소는 빼고, "새로 시작"으로 버릴 수 있게 알림
+// 담아 두었던 일정 되살리기: 그사이 삭제·숨김된 장소는 빼고(지도에서 찾아 담은 외부 장소는 목록에 없어도 유지), "새로 시작"으로 버릴 수 있게 알림
 const restoreDraft = (dispatch, draft, spotIds) => {
     dispatch(setItineraryInfo(draft.itinerary));
-    dispatch(loadDays(draft.days.map((spots) => spots.filter((spot) => spotIds.has(spot.id)))));
+    dispatch(loadDays(draft.days.map((spots) => spots.filter((spot) => spotIds.has(spot.id) || isExternalPlace(spot)))));
     toast('담아 두었던 장소를 다시 불러왔어요.', {
         actionLabel: '새로 시작',
         onAction: () => { clearMapDraft(); startFresh(dispatch); dispatch(loadDays([[]])); },

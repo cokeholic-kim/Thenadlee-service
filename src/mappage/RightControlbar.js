@@ -10,12 +10,12 @@ import { GroupMapBanner } from '../group/GroupMapContext';
 import { ALL_CATEGORIES, countCategories } from '../community/spotCategories';
 import { countTags, hasTag, tagText } from '../community/spotTags';
 import { CATEGORY_MIN_SPOTS } from '../seo/pageMeta';
+import '../community/Community.scss';
+import { usePlaceLookupRequest, useSpotCategoryRequest, useSpotTagRequest } from './mapPanelEvents';
 
 // 필터에 보일 해시태그 수 (공식 → 많이 달린 순)
 const MAX_TAG_FILTERS = 10;
 const filterTags = (spots) => countTags(spots).filter((tag) => tag.official || tag.count >= CATEGORY_MIN_SPOTS).slice(0, MAX_TAG_FILTERS);
-import '../community/Community.scss';
-import { useSpotCategoryRequest, useSpotTagRequest } from './mapPanelEvents';
 
 // 추천 장소 보기 필터 (서버 spot.source 값)
 const SPOT_FILTERS = [
@@ -45,7 +45,7 @@ const TagFilter = ({ tags, value, onChange }) => (tags.length === 0 ? null : (
     </div>
 ));
 
-const SpotToolbar = ({ filters, onRegister }) => (
+const SpotToolbar = ({ filters, onRegister, onFind }) => (
     <div className="spot-toolbar">
         <div className="spot-toolbar__filters">
             {SPOT_FILTERS.map((option) => (
@@ -55,7 +55,10 @@ const SpotToolbar = ({ filters, onRegister }) => (
         </div>
         <CategoryFilter categories={filters.categories} value={filters.category} onChange={filters.setCategory} />
         <TagFilter tags={filters.tags} value={filters.tag} onChange={filters.setTag} />
-        <button type="button" className="spot-toolbar__register" onClick={onRegister}>+ 나만 아는 장소 등록</button>
+        <div className="spot-toolbar__actions">
+            <button type="button" className="spot-toolbar__register" onClick={onFind}>🔍 추천에 없는 장소 찾기</button>
+            <button type="button" className="spot-toolbar__register" onClick={onRegister}>+ 나만 아는 장소 등록</button>
+        </div>
     </div>
 );
 
@@ -98,6 +101,8 @@ function RightControlPage({ place, onLocate, highlightId, mobileHidden }) {
     const rightdata = useSelector(state=>state.add.right)
     const center = useMemo(() => ({ lat: place.lat, lng: place.lon }), [place.lat, place.lon])
     const filters = useSpotFilters(rightdata)
+    // Google 지도에서 가게·명소 표시를 누르면 그 장소 정보 창
+    usePlaceLookupRequest((placeId) => actions.open('place', null, { placeId }))
 
     return (
         <div className={` RightControlbar${mobileHidden ? ' is-mobile-hidden' : ''}`}>
@@ -106,7 +111,7 @@ function RightControlPage({ place, onLocate, highlightId, mobileHidden }) {
                     <p>추천장소</p>
                 </div>
                 <GroupMapBanner />
-                <SpotToolbar filters={filters} onRegister={() => actions.open('form')} />
+                <SpotToolbar filters={filters} onRegister={() => actions.open('form')} onFind={() => actions.open('place')} />
                 <ul className=" RightControlbar_contents">
                     {filters.visible.map((d)=><AddSpot key={d.id} spot={d} onLocate={onLocate} isLocated={highlightId === d.id} onOpen={(spot) => actions.open('detail', spot)}/>)}
                 </ul>

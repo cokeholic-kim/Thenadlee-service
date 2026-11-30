@@ -5,6 +5,8 @@ import './AddTurning.scss' ;
 import { setRight } from '../modules/add';
 import SpotThumbPlaceholder from '../community/SpotThumbPlaceholder';
 import { TimingRow, TravelLine } from './SpotTiming';
+import { spotMapLink } from '../community/externalPlace';
+import '../community/PlaceFinder.scss';
 
 // 끌 수 있다는 표시: 가로줄 3줄
 const GripLines = () => (
@@ -36,6 +38,12 @@ const useKeyMoveFocus = (index, onKeyMove) => {
     return { handleRef, moveByKey };
 };
 
+// 지도에서 찾아 담은 장소: 리뷰·사진은 그 지도에서
+const ExternalLink = ({ spot }) => {
+    const link = spotMapLink(spot);
+    return link && <a className="AddTurning_external" href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>;
+};
+
 // 일정에 담은 장소 카드: 끌어서 순서 바꾸기, 휴지통으로 빼기, 시간표(이전 장소에서 이동·도착–출발·머무는 시간)
 const AddTurning = ({ adds, index, onKeyMove, dragProps, timing }) => {
     const dispatch = useDispatch();
@@ -50,6 +58,7 @@ const AddTurning = ({ adds, index, onKeyMove, dragProps, timing }) => {
             <div className="AddTurning_contents_p">
                 <div className='AddTurning_contents_p_left'>
                     <p><span>{adds.spotName}</span></p>
+                    <ExternalLink spot={adds} />
                 </div>
                 <div className='AddTurning_contents_p_right'>
                     <button type="button" className="AddTurning_remove" onClick={() => dispatch(setRight(adds))} aria-label={`${adds.spotName} 일정에서 빼기`} title="일정에서 빼기"><FiX aria-hidden="true" /></button>

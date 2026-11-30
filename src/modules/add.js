@@ -1,3 +1,5 @@
+import { EXTERNAL_SOURCE, isExternalPlace } from '../community/externalPlace';
+
 // 지도 화면의 장소 담기 상태 (날짜별 일정)
 //   data  : 도시의 추천 장소 전체
 //   days  : 일차별로 담은 장소 목록 [[1일차 장소...], [2일차 장소...]]
@@ -49,7 +51,8 @@ export const toSpot = (item) => ({
     lon: item.lon,
     imageUrl: item.imageUrl,
     description: item.description,
-    source: item.source,
+    // 저장된 일정의 항목 응답에는 source 가 없어서, 지도 정보가 있으면 외부 장소로 봄
+    source: item.source || (item.placeProvider ? EXTERNAL_SOURCE : undefined),
     authorNickName: item.authorNickName,
     images: item.images || [],
     isMine: Boolean(item.isMine),
@@ -61,7 +64,10 @@ export const toSpot = (item) => ({
     // 소개한 에디터 { id: 공개 프로필 번호, nickName } (프로필을 공개한 에디터 장소만)
     editor: item.editor || null,
     // 태그 통째로 빼기 가능 (장소 등록자·그 여행지 담당 에디터·관리자, 서버가 계산)
-    canManageTags: Boolean(item.canManageTags)
+    canManageTags: Boolean(item.canManageTags),
+    // 지도에서 찾아 담은 외부 장소(source 'PLACE'): 그 지도 이름(KAKAO·GOOGLE)과 장소 ID → 지도 링크
+    placeProvider: item.placeProvider || null,
+    placeId: item.placeId || null
 });
 
 // 3. 초기값
@@ -118,10 +124,11 @@ const addSpots = (state, spots) => {
 };
 
 // 목록에서 사라진(삭제·숨김) 장소는 담은 일정에서도 빼고, 남은 장소는 최신 정보로 바꿈
+// (지도에서 찾아 담은 외부 장소는 원래 추천 목록에 없으므로 그대로 둠)
 const replaceData = (state, list) => {
     const data = list.map(toSpot);
     const byId = new Map(data.map((spot) => [spot.id, spot]));
-    const days = state.days.map((spots) => spots.filter((spot) => byId.has(spot.id)).map((spot) => byId.get(spot.id)));
+    const days = state.days.map((spots) => spots.filter((spot) => byId.has(spot.id) || isExternalPlace(spot)).map((spot) => byId.get(spot.id) || spot));
     return withDerived({ ...state, data, days });
 };
 

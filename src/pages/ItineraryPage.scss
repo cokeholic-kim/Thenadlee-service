@@ -253,3 +253,11 @@ $page-line: #eee;
     font-size: 13px;
     text-align: center;
 }
+
+// 지도에서 찾아 담은 장소: 그 지도로 가는 링크
+.itinerary-page__place-link {
+    display: block;
+    margin-top: 2px;
+    color: var(--color-secondary-strong);
+    font-size: 13px;
+}

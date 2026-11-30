@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 // 지도 화면 안에서 "이 패널을 보여 줘" 요청 (예: 빈 선택목록의 "추천 장소 보기" → 추천 장소)
 const EVENT_NAME = 'map-panel-request';
@@ -39,4 +39,19 @@ export const useSpotTagRequest = (handler) => {
         window.addEventListener(TAG_EVENT_NAME, listener);
         return () => window.removeEventListener(TAG_EVENT_NAME, listener);
     }, [handler]);
+};
+
+// Google 지도에서 원래 있는 장소 표시(가게·명소)를 누름 → 추천에 없는 장소 찾기 창에서 그 장소 정보 보기
+const PLACE_EVENT_NAME = 'map-place-lookup-request';
+
+export const requestPlaceLookup = (placeId) => window.dispatchEvent(new CustomEvent(PLACE_EVENT_NAME, { detail: placeId }));
+
+export const usePlaceLookupRequest = (handler) => {
+    const handlerRef = useRef(handler);
+    handlerRef.current = handler;
+    useEffect(() => {
+        const listener = (event) => handlerRef.current(event.detail);
+        window.addEventListener(PLACE_EVENT_NAME, listener);
+        return () => window.removeEventListener(PLACE_EVENT_NAME, listener);
+    }, []);
 };

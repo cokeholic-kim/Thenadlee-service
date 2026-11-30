@@ -79,10 +79,21 @@ const useFitTo = (map, points) => {
     }, [map, points]);
 };
 
+// 지도를 누름: 지도에 원래 있는 가게·명소 표시면 onPlaceClick(placeId) (Google 기본 정보 창 대신), 아니면 onClick(좌표)
+const clickHandler = (onClick, onPlaceClick) => (onClick || onPlaceClick ? (event) => {
+    if (event.placeId && onPlaceClick) {
+        event.stop();
+        onPlaceClick(event.placeId);
+        return;
+    }
+    onClick?.({ lat: event.latLng.lat(), lng: event.latLng.lng() });
+} : undefined);
+
 /**
  * Google 지도 (KakaoMapView 와 같은 props). markerIcon 'pin' 이면 기본 핀, 없으면 서비스 마커 이미지
+ *   onPlaceClick 은 Google 만 (카카오 지도는 기본 장소 표시를 누르는 기능이 없음)
  */
-const GoogleMapView = ({ center, markers = [], lines = [], onReady, onClick, focus, fitTo, highlight, className, style, zoom, markerIcon }) => {
+const GoogleMapView = ({ center, markers = [], lines = [], onReady, onClick, onPlaceClick, focus, fitTo, highlight, className, style, zoom, markerIcon }) => {
     const [map, setMap] = useState(null);
     useFitTo(map, fitTo || NO_POINTS);
     useHighlightFocus(map, highlight);
@@ -91,7 +102,7 @@ const GoogleMapView = ({ center, markers = [], lines = [], onReady, onClick, foc
         <GoogleMap mapContainerClassName={className} mapContainerStyle={style} options={MAP_OPTIONS}
             center={focus || center} zoom={zoom || DEFAULT_ZOOM}
             onLoad={(loaded) => { setMap(loaded); onReady?.({ panTo: (point) => loaded.panTo(point) }); }}
-            onClick={onClick ? (event) => onClick({ lat: event.latLng.lat(), lng: event.latLng.lng() }) : undefined}>
+            onClick={clickHandler(onClick, onPlaceClick)}>
             {lines.map((line, index) => <PolylineF key={`${index}-${line.color}`} path={line.path} options={lineOptions(line)} />)}
             {/* 순서만 바뀌면 마커를 다시 만들지 않음 (다시 만들면 이름표(InfoWindow)가 열리며 키보드 초점을 가져감) */}
             {markers.map((marker) => <LabeledMarker key={`${marker.lat}-${marker.lng}-${marker.label || ''}`} marker={marker} icon={icon} />)}
