@@ -49,16 +49,16 @@ const useSpotHighlight = (mapAreaRef) => {
 };
 
 // 지도 위 장소 말풍선: 지도에서 바로 누르거나(카카오는 누른 곳 근처, Google 은 장소 표시) 이름으로 찾은 장소
-const usePlacePopupProps = (provider, cityName) => {
+const usePlacePopupProps = (provider, cityName, onLocate) => {
   const { popup, close, select, onPointClick, onPlaceClick } = useMapPlacePopup(provider);
   const content = popup && (popup.loading ? <PlacePopupLoading onClose={close}/>
-    : <PlacePopup place={popup.place} nearby={popup.nearby} cityName={cityName} onSelect={select} onClose={close}/>);
+    : <PlacePopup place={popup.place} nearby={popup.nearby} cityName={cityName} onSelect={select} onClose={close} onLocate={onLocate}/>);
   return { popup: popup && { position: popup.position, content }, onPointClick, onPlaceClick, focus: popup?.pan ? popup.position : undefined };
 };
 
 const MapArea = ({ provider, center, places, route, highlight, onLocate, areaRef, cityName, monthList, toolbar, panel, onPanel }) => {
   const dispatch = useDispatch();
-  const popupProps = usePlacePopupProps(provider, cityName);
+  const popupProps = usePlacePopupProps(provider, cityName, onLocate);
   const markers = useMemo(() => places.map((spot, index) => ({ lat: spot.lat, lng: spot.lon, label: spot.spotName, color: categoryColor(spot.category), badge: index + 1 })), [places]);
   const { travelMode, legs, loading } = route;
   const lines = useMemo(() => legsToLines(legs), [legs]);
@@ -67,7 +67,7 @@ const MapArea = ({ provider, center, places, route, highlight, onLocate, areaRef
       {/* 경로 패널은 지도 크기 기준으로 띄움 (휴대폰에서 아래에 붙는 여행 tip 과 겹치지 않게) */}
       <div className="map-area__map">
         {toolbar}
-        <MapSearchBar provider={provider} center={center} onLocate={onLocate}/>
+        <MapSearchBar provider={provider} center={center} cityName={cityName} onLocate={onLocate}/>
         <MapView provider={provider} center={center} markers={markers} lines={lines} fitTo={markers} highlight={highlight}
           className="map-container" style={MAP_STYLE} {...popupProps}/>
         <RoutePanel travelMode={travelMode} onChangeMode={(mode) => dispatch(setTravelMode(mode))}

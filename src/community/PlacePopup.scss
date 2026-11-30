@@ -212,3 +212,17 @@ $popup-tail: 10px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+// 이미 추천 장소인 곳 안내
+.place-popup__twin {
+    margin-top: 8px !important;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--color-secondary-soft);
+    font-size: 12px;
+}
+
+.place-popup__actions .is-done {
+    color: var(--color-sub);
+    cursor: default;
+}

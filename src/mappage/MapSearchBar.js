@@ -4,6 +4,7 @@ import { FiSearch, FiX } from 'react-icons/fi';
 import { searchPlaces } from '../community/placeSearchApi';
 import { categoryLabel } from '../community/spotCategories';
 import { requestPlacePopup } from './mapPanelEvents';
+import useSameSpot from '../community/useSameSpot';
 import './MapSearchBar.scss';
 
 // 지도 위 검색창: 추천 장소(이 여행지 목록에서 이름이 맞는 곳) + 지도 검색(국내 카카오·해외 Google)
@@ -57,7 +58,20 @@ const SpotResults = ({ spots, onPick }) => (spots.length === 0 ? null : (
     </>
 ));
 
-const PlaceResults = ({ places, searching, onPick }) => {
+// 지도 검색 결과 한 줄: 이미 추천 장소인 곳은 "추천 장소" 표시 (누르면 말풍선에서 추천 장소로 담기 안내)
+const PlaceRow = ({ place, cityName, onPick }) => {
+    const twin = useSameSpot(place, cityName);
+    return (
+        <li>
+            <button type="button" onClick={() => onPick(place)}>
+                <strong>{place.name} {twin && <span className="map-search__badge is-twin">추천 장소</span>}</strong>
+                <span>{[place.category, place.address].filter(Boolean).join(' · ')}</span>
+            </button>
+        </li>
+    );
+};
+
+const PlaceResults = ({ places, searching, cityName, onPick }) => {
     if (searching) return <p className="map-search__note">찾는 중…</p>;
     if (places === FAILED) return <p className="map-search__note">지금은 검색할 수 없어요. 잠시 뒤 다시 해 주세요.</p>;
     if (!places) return null;
@@ -65,14 +79,7 @@ const PlaceResults = ({ places, searching, onPick }) => {
     return (
         <>
             <p className="map-search__group">지도 검색</p>
-            {places.map((place) => (
-                <li key={place.id}>
-                    <button type="button" onClick={() => onPick(place)}>
-                        <strong>{place.name}</strong>
-                        <span>{[place.category, place.address].filter(Boolean).join(' · ')}</span>
-                    </button>
-                </li>
-            ))}
+            {places.map((place) => <PlaceRow key={place.id} place={place} cityName={cityName} onPick={onPick} />)}
         </>
     );
 };
@@ -87,7 +94,7 @@ const SearchInput = ({ value, onChange, onSubmit, onClear }) => (
 );
 
 /** 지도 위 가운데 검색창 + 아래로 펼쳐지는 결과 목록 */
-const MapSearchBar = ({ provider, center, onLocate }) => {
+const MapSearchBar = ({ provider, center, cityName, onLocate }) => {
     const ref = useRef(null);
     const [text, setText] = useState('');
     const [open, setOpen] = useState(false);
@@ -104,7 +111,7 @@ const MapSearchBar = ({ provider, center, onLocate }) => {
             {open && (
                 <ul className="map-search__results" aria-label="검색 결과">
                     <SpotResults spots={spots} onPick={pickSpot} />
-                    <PlaceResults places={search.places} searching={search.searching} onPick={pickPlace} />
+                    <PlaceResults places={search.places} searching={search.searching} cityName={cityName} onPick={pickPlace} />
                 </ul>
             )}
         </div>

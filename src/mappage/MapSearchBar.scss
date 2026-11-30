@@ -161,3 +161,7 @@ $search-max-width: 440px;
         max-height: 34vh;
     }
 }
+
+.map-search__results .map-search__badge.is-twin {
+    background: var(--color-secondary);
+}
