@@ -1,0 +1,158 @@
+// 지도 위 장소 말풍선: 기준점(누른 곳) 바로 위에 아래쪽 꼬리가 오도록 놓음
+//   카카오는 CustomOverlay(xAnchor .5, yAnchor 1), Google 은 OverlayView 안에서 translate 로 같은 위치
+$popup-width: 300px;
+$popup-tail: 10px;
+
+.place-popup {
+    position: relative;
+    box-sizing: border-box;
+    width: $popup-width;
+    max-width: 80vw;
+    margin-bottom: $popup-tail + 4px;
+    padding: 14px 16px 12px;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--color-text);
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: left;
+    white-space: normal;
+    word-break: keep-all;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+    cursor: default;
+
+    &::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: -$popup-tail;
+        transform: translateX(-50%);
+        border: $popup-tail solid transparent;
+        border-top-color: #fff;
+        border-bottom: 0;
+    }
+
+    p {
+        margin: 1px 0;
+    }
+
+    &.is-loading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: auto;
+        padding: 10px 12px;
+        color: var(--color-sub);
+    }
+}
+
+.place-popup__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.place-popup__name {
+    color: var(--color-text);
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+
+    span {
+        color: var(--color-secondary-strong);
+    }
+}
+
+.place-popup__close {
+    flex-shrink: 0;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--color-sub);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.place-popup__category {
+    color: var(--color-secondary-strong);
+    font-weight: 700;
+}
+
+.place-popup__sub {
+    color: var(--color-sub);
+    font-size: 12px;
+}
+
+.place-popup__phone {
+    color: #1a7f37;
+    text-decoration: none;
+}
+
+.place-popup__links {
+    display: flex;
+    gap: 12px;
+    margin-top: 4px !important;
+
+    a {
+        color: var(--color-secondary-strong);
+        font-weight: 700;
+        text-decoration: none;
+    }
+}
+
+.place-popup__nearby {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+
+    span {
+        color: var(--color-sub);
+        font-size: 12px;
+    }
+
+    button {
+        max-width: 140px;
+        overflow: hidden;
+        padding: 2px 8px;
+        border: 1px solid var(--color-line);
+        border-radius: 999px;
+        background: #fff;
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+}
+
+.place-popup__actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+
+    button,
+    a {
+        flex: 1;
+        padding: 8px 6px;
+        border: 1px solid var(--color-line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--color-text);
+        font-size: 13px;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .is-primary {
+        border-color: var(--color-primary-strong);
+        background: var(--color-primary-strong);
+        color: #fff;
+    }
+}

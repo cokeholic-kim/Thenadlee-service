@@ -1,0 +1,112 @@
+import React, { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link } from 'react-router-dom';
+import { addExternalPlace } from '../api/communityApi';
+import { setLeft } from '../modules/add';
+import { getApiErrorMessage } from '../util/apiError';
+import { toast, toastError } from '../ui/feedback';
+import { loginPathHere } from '../session/loginPath';
+import { requestSpotForm } from '../mappage/mapPanelEvents';
+import { placeDirectionsUrl, placeLinkLabel, placeMapUrl, serverProvider } from './externalPlace';
+import './PlacePopup.scss';
+
+// 추천 장소에 같은 이름이 있으면 그 장소를 담도록 안내 (띄어쓰기 무시)
+const sameName = (a, b) => a.replace(/\s/g, '') === b.replace(/\s/g, '');
+const useRecommendedTwin = (place) => useSelector((state) => state.add.data.find((spot) => sameName(spot.spotName, place.name)));
+
+const isInPlan = (days, spotId) => days.some((spots) => spots.some((item) => item.id === spotId));
+
+// 지도에서 찾은 장소 → 서버에 담을 장소 기록을 만들고 지금 일차에 담음
+const useAddPlace = (cityName, onDone) => {
+    const dispatch = useDispatch();
+    const days = useSelector((state) => state.add.days);
+    const [adding, setAdding] = useState(false);
+    const add = async (place) => {
+        setAdding(true);
+        try {
+            const spot = await addExternalPlace(cityName, { provider: serverProvider(place.provider), placeId: place.id, name: place.name, lat: place.position.lat, lng: place.position.lng });
+            const already = isInPlan(days, spot.id);
+            if (!already) dispatch(setLeft(spot));
+            toast(already ? '이미 일정에 담은 장소예요.' : `"${spot.spotName}"을(를) 일정에 담았어요.`);
+            onDone();
+        } catch (error) {
+            toastError(getApiErrorMessage(error));
+            setAdding(false);
+        }
+    };
+    return { adding, add };
+};
+
+const PopupHead = ({ place, links, onClose }) => (
+    <div className="place-popup__head">
+        <a className="place-popup__name" href={links.detail} target="_blank" rel="noopener noreferrer" title={placeLinkLabel(links.provider)}>
+            {place.name} <span aria-hidden="true">›</span>
+        </a>
+        <button type="button" className="place-popup__close" onClick={onClose} aria-label="닫기">×</button>
+    </div>
+);
+
+const PopupFacts = ({ place, links }) => (
+    <div className="place-popup__facts">
+        {place.category && <p className="place-popup__category">{place.category}</p>}
+        {place.address && <p>{place.address}</p>}
+        {place.jibunAddress && <p className="place-popup__sub">(지번) {place.jibunAddress}</p>}
+        {place.phone && <p><a className="place-popup__phone" href={`tel:${place.phone}`}>{place.phone}</a></p>}
+        <p className="place-popup__links">
+            <a href={links.detail} target="_blank" rel="noopener noreferrer">리뷰·사진 보기</a>
+            <a href={links.directions} target="_blank" rel="noopener noreferrer">길찾기</a>
+        </p>
+    </div>
+);
+
+// 근처에 다른 장소가 더 있으면 바꿔 보기 (누른 곳이 가장 가까운 장소가 아닐 수 있음)
+const NearbyChips = ({ nearby, onSelect }) => (nearby.length === 0 ? null : (
+    <div className="place-popup__nearby">
+        <span>근처</span>
+        {nearby.map((other) => <button key={other.id} type="button" onClick={() => onSelect(other)}>{other.name}</button>)}
+    </div>
+));
+
+const PopupActions = ({ place, cityName, onClose }) => {
+    const isLogin = useSelector((state) => state.logincheck.isLogin);
+    const days = useSelector((state) => state.add.days);
+    const twin = useRecommendedTwin(place);
+    const dispatch = useDispatch();
+    const { adding, add } = useAddPlace(cityName, onClose);
+    const addTwin = () => { if (!isInPlan(days, twin.id)) dispatch(setLeft(twin)); toast(`추천 장소 "${twin.spotName}"을(를) 일정에 담았어요.`); onClose(); };
+    return (
+        <div className="place-popup__actions">
+            {twin && <button type="button" className="is-primary" onClick={addTwin}>추천 장소로 담기</button>}
+            {!twin && isLogin && <button type="button" className="is-primary" onClick={() => add(place)} disabled={adding}>{adding ? '담는 중…' : '일정에 담기'}</button>}
+            {!twin && !isLogin && <Link className="is-primary" to={loginPathHere()}>로그인하고 담기</Link>}
+            <button type="button" onClick={() => { requestSpotForm({ name: place.name, position: place.position }); onClose(); }}>추천 장소로 등록</button>
+        </div>
+    );
+};
+
+/**
+ * 지도 위 장소 말풍선 (지도에서 바로 누르거나 이름으로 찾은 장소)
+ *   정보는 지도 검색 결과만 보여 주고 저장하지 않음, 리뷰·사진은 그 지도로 연결
+ */
+const PlacePopup = ({ place, nearby = [], cityName, onSelect, onClose }) => {
+    const provider = serverProvider(place.provider);
+    const links = { provider, detail: placeMapUrl({ placeProvider: provider, placeId: place.id, name: place.name }),
+        directions: placeDirectionsUrl({ placeProvider: provider, placeId: place.id, name: place.name, position: place.position }) };
+    return (
+        <div className="place-popup" role="dialog" aria-label={`${place.name} 정보`}>
+            <PopupHead place={place} links={links} onClose={onClose} />
+            <PopupFacts place={place} links={links} />
+            <NearbyChips nearby={nearby} onSelect={onSelect} />
+            <PopupActions place={place} cityName={cityName} onClose={onClose} />
+        </div>
+    );
+};
+
+export const PlacePopupLoading = ({ onClose }) => (
+    <div className="place-popup is-loading" role="status">
+        <span>이 위치의 장소를 찾는 중…</span>
+        <button type="button" className="place-popup__close" onClick={onClose} aria-label="닫기">×</button>
+    </div>
+);
+
+export default PlacePopup;

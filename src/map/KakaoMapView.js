@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import './MapView.scss';
 import { PIN_HEIGHT, PIN_WIDTH, pinIconUrl } from './markerIcon';
 
@@ -12,6 +13,8 @@ const NO_POINTS = [];
 // 지도에서 보기로 고른 장소: 이보다 멀리 보고 있으면 이 단계까지 확대, 다른 표시보다 위에
 const FOCUS_LEVEL = 5;
 const HIGHLIGHT_Z_INDEX = 10;
+// 장소 말풍선은 다른 표시보다 위
+const POPUP_Z_INDEX = 20;
 
 const toLatLng = (point) => new window.kakao.maps.LatLng(point.lat, point.lng);
 
@@ -98,6 +101,29 @@ const useKakaoMap = (containerRef, center, onReady, onClick) => {
     return map;
 };
 
+// 지도 누름 → onPointClick({ lat, lng, level }) (level: 확대 단계, 1이 가장 가까움)
+const usePointClick = (map, onPointClick) => {
+    useEffect(() => {
+        if (!map || !onPointClick) return undefined;
+        const handler = (event) => onPointClick({ lat: event.latLng.getLat(), lng: event.latLng.getLng(), level: map.getLevel() });
+        window.kakao.maps.event.addListener(map, 'click', handler);
+        return () => window.kakao.maps.event.removeListener(map, 'click', handler);
+    }, [map, onPointClick]);
+};
+
+// 말풍선: 좌표 바로 위(아래쪽 가운데가 좌표)에 상자를 띄우고, 내용은 React 로 그 상자 안에 그림
+//   clickable 이라 말풍선을 눌러도 지도 누름으로 넘어가지 않음
+const usePopupBox = (map, position) => {
+    const [element] = useState(() => document.createElement('div'));
+    useEffect(() => {
+        if (!map || !position) return undefined;
+        const overlay = new window.kakao.maps.CustomOverlay({ map, position: toLatLng(position), content: element,
+            xAnchor: 0.5, yAnchor: 1, zIndex: POPUP_Z_INDEX, clickable: true });
+        return () => overlay.setMap(null);
+    }, [map, position, element]);
+    return element;
+};
+
 // 담은 장소가 바뀌면 모두 보이게 맞춤 (한 곳이면 그 위치로 이동)
 const useFitTo = (map, points) => {
     useEffect(() => {
@@ -115,11 +141,13 @@ const useFitTo = (map, points) => {
 /**
  * 카카오 지도. props: center {lat,lng}, markers [{lat,lng,label}], lines [{path,color,dashed}],
  * onReady({ panTo }), onClick({lat,lng}), focus {lat,lng}(바뀌면 그 위치로 이동), fitTo [{lat,lng}](바뀌면 모두 보이게 맞춤),
- * highlight {lat,lng,label}(그 위치로 이동해 강조 표시), className, style
+ * highlight {lat,lng,label}(그 위치로 이동해 강조 표시), onPointClick({lat,lng,level}), popup { position, content }(지도 위 말풍선), className, style
  */
-const KakaoMapView = ({ center, markers = [], lines = [], onReady, onClick, focus, fitTo, highlight, className, style }) => {
+const KakaoMapView = ({ center, markers = [], lines = [], onReady, onClick, onPointClick, popup, focus, fitTo, highlight, className, style }) => {
     const containerRef = useRef(null);
     const map = useKakaoMap(containerRef, center, onReady, onClick);
+    usePointClick(map, onPointClick);
+    const popupBox = usePopupBox(map, popup?.position);
     useOverlays(map, drawMarkers, markers);
     useOverlays(map, drawLines, lines);
     useFitTo(map, fitTo || NO_POINTS);
@@ -127,7 +155,12 @@ const KakaoMapView = ({ center, markers = [], lines = [], onReady, onClick, focu
     useEffect(() => {
         if (map && focus) map.panTo(toLatLng(focus));
     }, [map, focus]);
-    return <div ref={containerRef} className={className} style={style} />;
+    return (
+        <>
+            <div ref={containerRef} className={className} style={style} />
+            {popup && createPortal(popup.content, popupBox)}
+        </>
+    );
 };
 
 export default KakaoMapView;

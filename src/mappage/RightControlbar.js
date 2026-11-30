@@ -11,7 +11,7 @@ import { ALL_CATEGORIES, countCategories } from '../community/spotCategories';
 import { countTags, hasTag, tagText } from '../community/spotTags';
 import { CATEGORY_MIN_SPOTS } from '../seo/pageMeta';
 import '../community/Community.scss';
-import { usePlaceLookupRequest, useSpotCategoryRequest, useSpotTagRequest } from './mapPanelEvents';
+import { useSpotCategoryRequest, useSpotFormRequest, useSpotTagRequest } from './mapPanelEvents';
 
 // 필터에 보일 해시태그 수 (공식 → 많이 달린 순)
 const MAX_TAG_FILTERS = 10;
@@ -101,8 +101,8 @@ function RightControlPage({ place, onLocate, highlightId, mobileHidden }) {
     const rightdata = useSelector(state=>state.add.right)
     const center = useMemo(() => ({ lat: place.lat, lng: place.lon }), [place.lat, place.lon])
     const filters = useSpotFilters(rightdata)
-    // Google 지도에서 가게·명소 표시를 누르면 그 장소 정보 창
-    usePlaceLookupRequest((placeId) => actions.open('place', null, { placeId }))
+    // 지도 장소 말풍선의 "추천 장소로 등록" → 이름·위치를 채운 등록 창
+    useSpotFormRequest((prefill) => actions.open('form', null, prefill))
 
     return (
         <div className={` RightControlbar${mobileHidden ? ' is-mobile-hidden' : ''}`}>

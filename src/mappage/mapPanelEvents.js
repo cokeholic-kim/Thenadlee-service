@@ -41,17 +41,26 @@ export const useSpotTagRequest = (handler) => {
     }, [handler]);
 };
 
-// Google 지도에서 원래 있는 장소 표시(가게·명소)를 누름 → 추천에 없는 장소 찾기 창에서 그 장소 정보 보기
-const PLACE_EVENT_NAME = 'map-place-lookup-request';
+// 요청 하나를 이벤트로 주고받는 짝 (받는 쪽 함수가 바뀌어도 다시 구독하지 않음)
+const eventChannel = (name) => ({
+    request: (detail) => window.dispatchEvent(new CustomEvent(name, { detail })),
+    useRequest: (handler) => {
+        const handlerRef = useRef(handler);
+        handlerRef.current = handler;
+        useEffect(() => {
+            const listener = (event) => handlerRef.current(event.detail);
+            window.addEventListener(name, listener);
+            return () => window.removeEventListener(name, listener);
+        }, []);
+    },
+});
 
-export const requestPlaceLookup = (placeId) => window.dispatchEvent(new CustomEvent(PLACE_EVENT_NAME, { detail: placeId }));
+// 이름으로 찾은 장소를 지도 위 말풍선으로 보여 주기 (장소 찾기 창 → 지도)
+const placePopupChannel = eventChannel('map-place-popup-request');
+export const requestPlacePopup = placePopupChannel.request;
+export const usePlacePopupRequest = placePopupChannel.useRequest;
 
-export const usePlaceLookupRequest = (handler) => {
-    const handlerRef = useRef(handler);
-    handlerRef.current = handler;
-    useEffect(() => {
-        const listener = (event) => handlerRef.current(event.detail);
-        window.addEventListener(PLACE_EVENT_NAME, listener);
-        return () => window.removeEventListener(PLACE_EVENT_NAME, listener);
-    }, []);
-};
+// 말풍선의 "추천 장소로 등록" → 등록 창을 이름·위치 채워서 열기 (지도 → 추천 장소 목록)
+const spotFormChannel = eventChannel('map-spot-form-request');
+export const requestSpotForm = spotFormChannel.request;
+export const useSpotFormRequest = spotFormChannel.useRequest;

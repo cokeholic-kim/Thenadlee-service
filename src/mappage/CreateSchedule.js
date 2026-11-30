@@ -7,7 +7,9 @@ import { legsToLines } from "../route/legsToLines";
 import RoutePanel from "../route/RoutePanel";
 import MonthDesc from "./MonthDesc";
 import MobilePanelTabs from "./MobilePanelTabs";
-import { MAP_PANELS, requestPlaceLookup, useMapPanelRequest } from "./mapPanelEvents";
+import { MAP_PANELS, useMapPanelRequest } from "./mapPanelEvents";
+import useMapPlacePopup from "./useMapPlacePopup";
+import PlacePopup, { PlacePopupLoading } from "../community/PlacePopup";
 import { setTravelMode } from "../modules/itinerary";
 import { departureTimeOfDay } from "../itinerary/tripDates";
 import MapView from "../map/MapView";
@@ -45,8 +47,17 @@ const useSpotHighlight = (mapAreaRef) => {
   return { highlight, locate };
 };
 
+// 지도 위 장소 말풍선: 지도에서 바로 누르거나(카카오는 누른 곳 근처, Google 은 장소 표시) 이름으로 찾은 장소
+const usePlacePopupProps = (provider, cityName) => {
+  const { popup, close, select, onPointClick, onPlaceClick } = useMapPlacePopup(provider);
+  const content = popup && (popup.loading ? <PlacePopupLoading onClose={close}/>
+    : <PlacePopup place={popup.place} nearby={popup.nearby} cityName={cityName} onSelect={select} onClose={close}/>);
+  return { popup: popup && { position: popup.position, content }, onPointClick, onPlaceClick, focus: popup?.pan ? popup.position : undefined };
+};
+
 const MapArea = ({ provider, center, places, route, highlight, areaRef, cityName, monthList, toolbar, panel, onPanel }) => {
   const dispatch = useDispatch();
+  const popupProps = usePlacePopupProps(provider, cityName);
   const markers = useMemo(() => places.map((spot, index) => ({ lat: spot.lat, lng: spot.lon, label: spot.spotName, color: categoryColor(spot.category), badge: index + 1 })), [places]);
   const { travelMode, legs, loading } = route;
   const lines = useMemo(() => legsToLines(legs), [legs]);
@@ -56,7 +67,7 @@ const MapArea = ({ provider, center, places, route, highlight, areaRef, cityName
       <div className="map-area__map">
         {toolbar}
         <MapView provider={provider} center={center} markers={markers} lines={lines} fitTo={markers} highlight={highlight}
-          className="map-container" style={MAP_STYLE} onPlaceClick={requestPlaceLookup}/>
+          className="map-container" style={MAP_STYLE} {...popupProps}/>
         <RoutePanel travelMode={travelMode} onChangeMode={(mode) => dispatch(setTravelMode(mode))}
           legs={legs} places={places} loading={loading}/>
       </div>
