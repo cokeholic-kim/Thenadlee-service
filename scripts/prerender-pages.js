@@ -15,6 +15,9 @@ const { BUILD_DIR, resolveSiteUrl } = require('./site-url');
 const OUT_DIR = path.join(BUILD_DIR, 'prerender');
 const API_TIMEOUT_MS = 10000;
 const SPOT_SUMMARY_LENGTH = 90;
+// 종류별 추천·월별 가이드는 장소 설명을 더 길게 (페이지마다 다른 본문이 있어야 검색엔진이 색인함)
+const DETAIL_SUMMARY_LENGTH = 240;
+const GUIDE_SPOT_COUNT = 8;
 const PRERENDER_STYLE = '<style>.prerender{max-width:760px;margin:40px auto;padding:0 16px;color:#333;line-height:1.7;font-family:sans-serif}.prerender li{margin:6px 0}</style>';
 
 const escapeHtml = (text) => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -70,18 +73,55 @@ const guideMonths = (city) => (city.months || []).filter((info) => String(info.d
 const fillGuide = (template, cityName, info) => template.replaceAll('{city}', cityName).replaceAll('{month}', String(info.month))
     .replaceAll('{summary}', summary(String(info.description).split('\n').map((line) => line.trim()).find(Boolean), 70));
 
+// 월별 가이드를 달마다 다르게 (화면의 src/guide/guideContent.js 와 같은 규칙):
+//   계절에 맞는 종류 먼저·장마철엔 rainy 태그 먼저, 지난달과 낮 기온 비교 문장
+const seasonCategories = (month) => seo.guideSeasons.find((season) => season.months.includes(month))?.categories || [];
+
+const spotRank = (spot, month, categories) => {
+    if (seo.guideRainyMonths.includes(month) && (spot.tags || []).some((tag) => tag.key === 'rainy')) return -1;
+    const index = categories.indexOf(spot.category);
+    return index === -1 ? categories.length : index;
+};
+
+// 같은 순위 안에서는 달마다 다른 장소부터 (이달의 추천이 돌아가며 바뀜)
+const rotatedIndex = (index, month, total) => (index - ((month * 3) % total) + total) % total;
+
+const seasonalSpots = (spots, month, count) => {
+    const categories = seasonCategories(month);
+    return spots.map((spot, index) => ({ spot, order: rotatedIndex(index, month, spots.length), rank: spotRank(spot, month, categories) }))
+        .sort((a, b) => a.rank - b.rank || Number(Boolean(b.spot.imageUrl)) - Number(Boolean(a.spot.imageUrl)) || a.order - b.order)
+        .slice(0, count).map((item) => item.spot);
+};
+
+const dayTemperature = (description) => {
+    const match = String(description || '').match(/낮\s*(-?\d+)\s*도/);
+    return match ? Number(match[1]) : null;
+};
+
+const temperatureChange = (months, month) => {
+    const previous = month === 1 ? 12 : month - 1;
+    const now = dayTemperature(months.find((info) => info.month === month)?.description);
+    const before = dayTemperature(months.find((info) => info.month === previous)?.description);
+    if (now === null || before === null) return '';
+    const diff = now - before;
+    if (Math.abs(diff) <= 1) return `지난달(${previous}월)과 낮 기온이 비슷해요.`;
+    return `지난달(${previous}월)보다 낮 기온이 ${Math.abs(diff)}도 ${diff > 0 ? '높아요' : '낮아요'}.`;
+};
+
 function guidePage(siteUrl, city, info) {
     const cityName = seo.cityNames[city.name] || city.displayName || city.name;
     const url = `${siteUrl}/guide/${encodeURIComponent(city.name)}/${info.month}`;
     const months = guideMonths(city).map((item) => `<a href="/guide/${encodeURIComponent(city.name)}/${item.month}">${item.month}월</a>`).join(' ');
-    const spots = city.spots.slice(0, 12).map((spot) => `<li><strong>${escapeHtml(spot.spotName)}</strong> ${escapeHtml(summary(spot.description, SPOT_SUMMARY_LENGTH))}</li>`).join('');
-    const lines = escapeHtml(info.description).split('\n').join('<br>');
+    const spots = seasonalSpots(city.spots, info.month, GUIDE_SPOT_COUNT)
+        .map((spot) => `<li><strong>${escapeHtml(spot.spotName)}</strong> ${escapeHtml(summary(spot.description, DETAIL_SUMMARY_LENGTH))}</li>`).join('');
+    const change = temperatureChange(city.months || [], info.month);
+    const lines = escapeHtml(info.description).split('\n').join('<br>') + (change ? `<br>${escapeHtml(change)}` : '');
     return {
         file: `guide/${city.name}/${info.month}.html`, url, title: `${fillGuide(seo.guideTitle, cityName, info)} | ${seo.siteName}`,
         description: fillGuide(seo.guideDescription, cityName, info), image: absolute(siteUrl, city.titleImageUrl),
         jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: `${cityName} ${info.month}월 여행`, url, about: { '@type': 'TouristDestination', name: cityName } },
         body: `<main class="prerender"><h1>${escapeHtml(cityName)} ${info.month}월 여행</h1><p>${months}</p><h2>${info.month}월 날씨·옷차림·축제</h2><p>${lines}</p>`
-            + (spots ? `<h2>${escapeHtml(cityName)} 추천 장소</h2><ul>${spots}</ul>` : '')
+            + (spots ? `<h2>${info.month}월에 가 볼 만한 ${escapeHtml(cityName)} 장소</h2><ul>${spots}</ul>` : '')
             + `<p><a href="/map/${encodeURIComponent(city.name)}">${escapeHtml(cityName)} ${info.month}월 일정 만들기</a></p></main>`,
     };
 }
@@ -132,7 +172,7 @@ function fillCategory(text, cityName, name, count) {
 function categoryPage(siteUrl, city, { slug, name, query, spots }) {
     const cityName = seo.cityNames[city.name] || city.displayName || city.name;
     const title = fillCategory(seo.categoryTitle, cityName, name, spots.length);
-    const items = spots.map((spot) => `<li><strong>${escapeHtml(spot.spotName)}</strong> ${escapeHtml(summary(spot.description, SPOT_SUMMARY_LENGTH))}</li>`).join('');
+    const items = spots.map((spot) => `<li><strong>${escapeHtml(spot.spotName)}</strong> ${escapeHtml(summary(spot.description, DETAIL_SUMMARY_LENGTH))}</li>`).join('');
     const mapLink = `/map/${encodeURIComponent(city.name)}?${query}`;
     return {
         file: `spots/${city.name}/${slug}.html`, url: `${siteUrl}/spots/${encodeURIComponent(city.name)}/${encodeURIComponent(slug)}`, title: `${title} | ${seo.siteName}`,

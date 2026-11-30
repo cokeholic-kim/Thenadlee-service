@@ -179,3 +179,11 @@
         font-size: 13px;
     }
 }
+
+// 지난달과 기온 비교 한 줄
+.city-guide__info .city-guide__compare {
+    margin-top: 8px;
+    color: var(--color-secondary-strong);
+    font-size: 14px;
+    font-weight: 700;
+}

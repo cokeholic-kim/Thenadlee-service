@@ -16,7 +16,7 @@
     },
     "cityTitle": "{city} 여행 일정 만들기",
     "cityDescription": "{city} 추천 여행지와 월별 여행 정보, 날씨를 확인하고 지도 위에서 나만의 {city} 여행 동선을 만들어 보세요.",
-    "categoryMinSpots": 3,
+    "categoryMinSpots": 5,
     "categoryNames": {
         "nature": "자연·풍경 명소",
         "heritage": "역사·유적지",
@@ -57,5 +57,62 @@
         }
     },
     "guideTitle": "{city} {month}월 여행 가이드 - 날씨·축제·추천 장소",
-    "guideDescription": "{city} {month}월 여행 정보: {summary}. 그달 축제 영상과 추천 장소, 여행자 일정까지 한곳에서 보고 바로 일정을 만들어 보세요."
+    "guideDescription": "{city} {month}월 여행 정보: {summary}. 그달 축제 영상과 추천 장소, 여행자 일정까지 한곳에서 보고 바로 일정을 만들어 보세요.",
+    "guideSeasons": [
+        {
+            "months": [
+                12,
+                1,
+                2
+            ],
+            "categories": [
+                "FOOD",
+                "MARKET",
+                "CULTURE",
+                "HERITAGE"
+            ]
+        },
+        {
+            "months": [
+                3,
+                4,
+                5
+            ],
+            "categories": [
+                "NATURE",
+                "VIEW",
+                "STREET",
+                "HERITAGE"
+            ]
+        },
+        {
+            "months": [
+                6,
+                7,
+                8
+            ],
+            "categories": [
+                "NATURE",
+                "ACTIVITY",
+                "VIEW"
+            ]
+        },
+        {
+            "months": [
+                9,
+                10,
+                11
+            ],
+            "categories": [
+                "NATURE",
+                "VIEW",
+                "HERITAGE",
+                "STREET"
+            ]
+        }
+    ],
+    "guideRainyMonths": [
+        6,
+        7
+    ]
 }

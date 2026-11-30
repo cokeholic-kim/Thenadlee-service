@@ -10,14 +10,13 @@ import { spotPageLinks } from '../spots/categoryLinks';
 import { trackEvent } from '../analytics/analytics';
 import { useCityGuide, useFestivalVideos } from './useCityGuide';
 import { MONTHS, guideMonths, guidePath, parseMonth } from './guidePaths';
+import { seasonalSpots, temperatureChange } from './guideContent';
 import '../community/SpotMedia.scss';
 import './CityGuide.scss';
 
-// 보여 줄 장소·일정 수 (사진 있는 장소 먼저)
+// 보여 줄 장소·일정 수 (장소는 계절에 맞는 종류 먼저)
 const SPOT_COUNT = 8;
 const ITINERARY_COUNT = 4;
-
-const pickSpots = (spots) => [...spots].sort((a, b) => Number(Boolean(b.imageUrl)) - Number(Boolean(a.imageUrl))).slice(0, SPOT_COUNT);
 
 const MonthNav = ({ cityName, month, available }) => (
     <nav className="city-guide__months" aria-label="다른 달 여행 가이드">
@@ -44,11 +43,11 @@ const ThemeLinks = ({ cityName, spots }) => {
     );
 };
 
-const SpotSection = ({ label, cityName, spots }) => (spots.length === 0 ? null : (
+const SpotSection = ({ label, cityName, month, spots }) => (spots.length === 0 ? null : (
     <section className="city-guide__section">
-        <h2>{label} 추천 장소</h2>
+        <h2>{month}월에 가 볼 만한 {label} 장소</h2>
         <ThemeLinks cityName={cityName} spots={spots} />
-        <ul className="city-guide__spots">{pickSpots(spots).map((spot) => (
+        <ul className="city-guide__spots">{seasonalSpots(spots, month, SPOT_COUNT).map((spot) => (
             <li key={spot.id}>
                 <span className="city-guide__thumb">{spot.imageUrl ? <img src={spot.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <SpotThumbPlaceholder category={spot.category} />}</span>
                 <strong>{spot.spotName}</strong>
@@ -75,10 +74,14 @@ const GuideBody = ({ cityName, month, guide, info }) => {
             <p className="city-guide__eyebrow">{label} 여행 가이드</p>
             <h1>{label} {month}월 여행</h1>
             <MonthNav cityName={cityName} month={month} available={guideMonths(guide.months)} />
-            <section className="city-guide__info"><h2>{month}월 날씨·옷차림·축제</h2><p>{info.description}</p></section>
+            <section className="city-guide__info">
+                <h2>{month}월 날씨·옷차림·축제</h2>
+                <p>{info.description}</p>
+                {temperatureChange(guide.months, month) && <p className="city-guide__compare">{temperatureChange(guide.months, month)}</p>}
+            </section>
             <Link className="city-guide__cta" to={`/map/${encodeURIComponent(cityName)}`} onClick={() => trackEvent('guide_cta', { city: cityName, month })}>{label} {month}월 일정 만들기 →</Link>
             <FestivalSection label={label} month={month} videos={festivalVideos} />
-            <SpotSection label={label} cityName={cityName} spots={guide.spots} />
+            <SpotSection label={label} cityName={cityName} month={month} spots={guide.spots} />
             <ItinerarySection label={label} itineraries={guide.itineraries} />
         </>
     );
