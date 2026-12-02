@@ -76,3 +76,7 @@ export const removeSpotTag = (spotId, tagKey) =>
 // 지도에서 찾은 장소(추천 장소에 없는 곳)를 일정에 담기 → 담을 장소 { id, spotName, lat, lon, source: 'PLACE', placeProvider, placeId }
 export const addExternalPlace = (cityName, place) =>
     axios.post(`${API_URL}/cities/${cityName}/places`, place).then(unwrap);
+
+// 공유 링크로 받은 일정의 장소 (추천 목록에 없는 지도 장소 포함, 그 여행지의 볼 수 있는 장소만)
+export const lookupPlanSpots = (cityName, ids) =>
+    axios.get(`${API_URL}/cities/${cityName}/spots/lookup`, { params: { ids: ids.join(',') } }).then(unwrap);

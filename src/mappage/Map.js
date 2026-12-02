@@ -1,6 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import LeftControlbar from './LeftControlbar';
-import RightControlbar from './RightControlbar';
 import CreateSchedule from './CreateSchedule';
 import { API_URL } from '../config/apiurl';
 import axios from 'axios';
@@ -10,7 +8,6 @@ import { useDispatch } from 'react-redux';
 import './Map.scss' ;
 import MultiButton from './MultiButton';
 import Blogpopup from '../components/Blogpopup';
-import html2canvas from 'html2canvas';
 import PublicItinerariesModal from '../community/PublicItinerariesModal';
 import usePageMeta from '../seo/usePageMeta';
 import { cityPageMeta } from '../seo/pageMeta';
@@ -24,6 +21,8 @@ import { setRedo } from '../modules/add';
 import { MapError, MapLoading } from './MapStatus';
 import { useMapDraftSaver, useResumeSave } from './useMapDraft';
 import { readMapDraft } from '../itinerary/mapDraft';
+import { decodePlan } from '../itinerary/planLink';
+import SharePlanModal from './SharePlanModal';
 
 
 async function productFetch(places){
@@ -51,6 +50,7 @@ const Map = () => {
     const [blog,setBlog] = useState(false)
     const [recommend,setRecommend] = useState(false)
     const [saving,setSaving] = useState(false)
+    const [sharing,setSharing] = useState(false)
     const [searchParams] = useSearchParams()
     const { search } = useLocation()
     const dispatch = useDispatch()
@@ -76,8 +76,9 @@ const Map = () => {
     }, [spotsReady, markerData, dispatch])
     // 임시 일정은 화면을 그릴 때 한 번 읽어 둠 (효과 안에서 읽으면 임시 보관이 먼저 덮어쓸 수 있음)
     const draft = useMemo(() => readMapDraft(places, search), [places, search])
-    const spotIds = useMemo(() => new Set((markerData?.body || []).map((spot) => spot.id)), [markerData])
-    useItineraryLoader(searchParams.get('itinerary'), spotsReady, draft, spotIds)
+    // 공유 링크(?plan=)로 받은 일정 (로그인 없이 공유)
+    const plan = useMemo(() => decodePlan(searchParams), [searchParams])
+    useItineraryLoader({ itineraryId: searchParams.get('itinerary'), spotsReady, draft, spots: markerData?.body || [], plan, cityName: places })
     useMapDraftSaver(places, search, spotsReady)
     useResumeSave(spotsReady, () => setSaving(true))
 
@@ -92,9 +93,10 @@ const Map = () => {
             {blog && <Blogpopup setBlog={setBlog} place={cityData.body}/>}
             {recommend && <PublicItinerariesModal cityName={places} onClose={()=>setRecommend(false)}/>}
             {saving && <SaveItineraryModal cityName={places} onClose={()=>setSaving(false)}/>}
+            {sharing && <SharePlanModal cityName={places} region={cityData.body.region} onClose={()=>setSharing(false)}/>}
 
             <CreateSchedule place={cityData.body} marker={markerData.body} month={monthData.body}
-                toolbar={<MultiButton setBlog={setBlog} setRecommend={setRecommend} setSaving={setSaving}/>}/>
+                toolbar={<MultiButton setBlog={setBlog} setRecommend={setRecommend} setSaving={setSaving} setSharing={setSharing}/>}/>
         </div>
         </GroupMapProvider>
     );

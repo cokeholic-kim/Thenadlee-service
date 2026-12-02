@@ -78,6 +78,19 @@ export const shareSettleResult = async ({ text, path }) => {
     Kakao.Share.sendDefault({ objectType: 'text', text: shorten(text), link: { mobileWebUrl: url, webUrl: url }, buttonTitle: '정산 계산기 열기' });
 };
 
+/** 로그인 없이 만든 일정 공유: 카카오톡 피드(첫 장소 사진·제목·요약) + "일정 열기"(주소에 일정이 담긴 지도 링크) */
+export const sharePlan = async ({ title, description, url, imageUrl }) => {
+    trackEvent('share', { method: 'plan_kakao' });
+    const Kakao = await loadSdk();
+    const link = { mobileWebUrl: url, webUrl: url };
+    const image = imageUrl ? (imageUrl.startsWith('/') ? absoluteUrl(imageUrl) : imageUrl) : absoluteUrl(INVITE_IMAGE_PATH);
+    Kakao.Share.sendDefault({
+        objectType: 'feed',
+        content: { title, description: shorten(description), imageUrl: image, link },
+        buttons: [{ title: '일정 열기', link }],
+    });
+};
+
 /** 공개 일정 페이지 공유: 카카오톡 피드(사진·제목·링크). 링크는 누구나 볼 수 있는 공개 일정만 */
 export const shareItinerary = async ({ title, description, path, imageUrl }) => {
     trackEvent('share', { method: 'kakao_itinerary' });

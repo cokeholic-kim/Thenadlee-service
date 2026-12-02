@@ -6,6 +6,8 @@ import { resetItinerary, setItineraryInfo } from '../modules/itinerary';
 import { getApiErrorMessage } from '../util/apiError';
 import { toast, toastError } from '../ui/feedback';
 import { clearMapDraft } from './mapDraft';
+import { lookupPlanSpots } from '../api/communityApi';
+import { trackEvent } from '../analytics/analytics';
 import { isExternalPlace } from '../community/externalPlace';
 
 // 저장된 머무는 시간 → { 장소 번호: 분 } (비어 있는 장소는 화면 기본값)
@@ -42,6 +44,25 @@ const restoreDraft = (dispatch, draft, spotIds) => {
     });
 };
 
+// 공유 링크(?plan=)로 받은 일정: 추천 목록에 없는 번호(지도에서 찾은 장소 등)는 서버에서 찾고, 볼 수 없는 장소는 빼고 알림
+const planSpots = async (plan, spots, cityName) => {
+    const byId = new Map(spots.map((spot) => [spot.id, spot]));
+    const missing = [...new Set(plan.dayIds.flat())].filter((id) => !byId.has(id));
+    if (missing.length > 0) (await lookupPlanSpots(cityName, missing).catch(() => [])).forEach((spot) => byId.set(spot.id, spot));
+    return byId;
+};
+
+const loadPlan = async (dispatch, plan, spots, cityName, isCancelled) => {
+    const byId = await planSpots(plan, spots, cityName);
+    if (isCancelled()) return;
+    const days = plan.dayIds.map((ids) => ids.filter((id) => byId.has(id)).map((id) => byId.get(id)));
+    const dropped = plan.dayIds.flat().length - days.flat().length;
+    dispatch(setItineraryInfo({ dayStartTimes: plan.dayStartTimes, stayMinutes: plan.stayMinutes, ...(plan.travelMode ? { travelMode: plan.travelMode } : {}) }));
+    dispatch(loadDays(days));
+    trackEvent('open_plan_link', { day_count: days.length, spot_count: days.flat().length });
+    toast(`공유받은 일정을 불러왔어요.${dropped > 0 ? ` ${dropped}곳은 더 이상 볼 수 없어 뺐어요.` : ''} 고쳐서 저장하거나 다시 공유해 보세요.`);
+};
+
 const loadSaved = (dispatch, itineraryId, isCancelled) => fetchItinerary(itineraryId)
     .then((detail) => {
         if (isCancelled()) return;
@@ -52,22 +73,22 @@ const loadSaved = (dispatch, itineraryId, isCancelled) => fetchItinerary(itinera
     .catch((error) => toastError(getApiErrorMessage(error)));
 
 /**
- * 지도 화면을 열 때 일정 준비: 같은 화면에서 담던 일정이 있으면 되살리고, 없으면 ?itinerary=ID 로 저장된 일정을 불러옴 (둘 다 없으면 새 일정)
- * 장소 목록(setRedo)이 먼저 채워진 뒤 실행되도록 spotsReady 이후에 동작
- *   draft: 화면을 그릴 때 미리 읽어 둔 임시 일정 (효과 실행 중에 임시 보관이 덮어써도 영향 없게), spotIds: 지금 도시의 장소 ID
+ * 지도 화면을 열 때 일정 준비: 같은 화면에서 담던 일정이 있으면 되살리고, 없으면 ?itinerary=ID 로 저장된 일정,
+ * 그것도 없으면 ?plan= 공유 링크 일정을 불러옴 (모두 없으면 새 일정). 장소 목록(setRedo)이 먼저 채워진 뒤(spotsReady) 동작
+ *   draft: 화면을 그릴 때 미리 읽어 둔 임시 일정 (효과 실행 중에 임시 보관이 덮어써도 영향 없게), spots: 지금 도시의 추천 장소, plan: decodePlan 결과
  */
-const useItineraryLoader = (itineraryId, spotsReady, draft = null, spotIds = new Set()) => {
+const useItineraryLoader = ({ itineraryId, spotsReady, draft = null, spots = [], plan = null, cityName }) => {
     const dispatch = useDispatch();
     useEffect(() => {
         if (!spotsReady) return undefined;
         startFresh(dispatch);
         if (draft && (!itineraryId || String(draft.itinerary?.id) === String(itineraryId))) {
-            restoreDraft(dispatch, draft, spotIds);
+            restoreDraft(dispatch, draft, new Set(spots.map((spot) => spot.id)));
             return undefined;
         }
-        if (!itineraryId) return undefined;
         let cancelled = false;
-        loadSaved(dispatch, itineraryId, () => cancelled);
+        if (itineraryId) loadSaved(dispatch, itineraryId, () => cancelled);
+        else if (plan) loadPlan(dispatch, plan, spots, cityName, () => cancelled);
         return () => { cancelled = true; };
     }, [itineraryId, spotsReady, dispatch]); // eslint-disable-line react-hooks/exhaustive-deps
 };
