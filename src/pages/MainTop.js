@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { trackEvent } from '../analytics/analytics';
 import { FILE_URL } from '../config/apiurl';
 import { HERO } from '../marketing/mainContent';
 import './MainTop.scss';
@@ -27,9 +28,10 @@ const MainTop = ({ moveto }) => (
                 <h1 className='mainHero__title'>{HERO.titleLines.map((line) => <span key={line}>{line}</span>)}</h1>
                 <p className='mainHero__description'>{HERO.description}</p>
                 <div className='mainHero__actions'>
-                    <a href='#places' onClick={moveto} className='mainHero__primary'>{HERO.primaryLabel}</a>
-                    <Link to={HERO.secondaryPath} className='mainHero__secondary'>{HERO.secondaryLabel}</Link>
+                    <Link to={HERO.primaryPath} className='mainHero__primary' onClick={() => trackEvent('select_itinerary', { method: 'hero' })}>{HERO.primaryLabel}</Link>
+                    <a href='#places' onClick={moveto} className='mainHero__secondary'>{HERO.secondaryLabel}</a>
                 </div>
+                <p className='mainHero__note'>{HERO.note}</p>
                 <ul className='mainHero__badges'>
                     {HERO.badges.map((badge) => <li key={badge}>{badge}</li>)}
                 </ul>

@@ -11,6 +11,7 @@ import { MAP_PANELS, useMapPanelRequest } from "./mapPanelEvents";
 import useMapPlacePopup from "./useMapPlacePopup";
 import PlacePopup, { PlacePopupLoading } from "../community/PlacePopup";
 import MapSearchBar from "./MapSearchBar";
+import MapGuide from "./MapGuide";
 import { setTravelMode } from "../modules/itinerary";
 import { departureTimeOfDay } from "../itinerary/tripDates";
 import MapView from "../map/MapView";
@@ -68,6 +69,7 @@ const MapArea = ({ provider, center, places, route, highlight, onLocate, areaRef
       <div className="map-area__map">
         {toolbar}
         <MapSearchBar provider={provider} center={center} cityName={cityName} onLocate={onLocate}/>
+        <MapGuide/>
         <MapView provider={provider} center={center} markers={markers} lines={lines} fitTo={markers} highlight={highlight}
           className="map-container" style={MAP_STYLE} {...popupProps}/>
         <RoutePanel travelMode={travelMode} onChangeMode={(mode) => dispatch(setTravelMode(mode))}

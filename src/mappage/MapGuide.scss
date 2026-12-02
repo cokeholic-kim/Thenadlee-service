@@ -1,0 +1,78 @@
+// 지도 첫 방문 안내 카드: 지도 영역 아래쪽 가운데 (휴대폰은 지도 아래쪽 꽉 차게)
+.map .map-area .map-guide {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    z-index: 6;
+    box-sizing: border-box;
+    width: min(380px, calc(100% - 32px));
+    padding: 16px 18px 14px;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--color-text);
+    text-align: left;
+    word-break: keep-all;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+    transform: translateX(-50%);
+}
+
+.map-guide__step {
+    margin: 0 0 2px;
+    color: var(--color-primary-strong);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.map-guide__title {
+    margin: 0 0 6px;
+    font-size: 17px;
+}
+
+.map-guide__body {
+    margin: 0;
+    color: var(--color-sub);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.map-guide__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+
+    button {
+        min-height: 36px;
+        padding: 0 14px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+}
+
+.map-guide__skip {
+    border: 0;
+    background: none;
+    color: var(--color-sub);
+}
+
+.map-guide__next {
+    border: 0;
+    background: var(--color-primary-strong);
+    color: #fff;
+}
+
+// 안내 중인 영역 강조
+.map .is-guide-focus {
+    outline: 3px solid var(--color-primary-strong);
+    outline-offset: -3px;
+    transition: outline-color 0.2s;
+}
+
+@media (max-width: 600px) {
+    .map .map-area .map-guide {
+        bottom: 12px;
+        width: calc(100% - 16px);
+    }
+}

@@ -91,6 +91,13 @@ $hero-sub: #4f5d5e;
         color: $hero-accent-dark;
     }
 
+    // 버튼 아래 한 줄 (로그인 없이 바로)
+    &__note {
+        margin: -12px 0 20px;
+        color: $hero-sub;
+        font-size: 14px;
+    }
+
     &__badges {
         display: flex;
         flex-wrap: wrap;
