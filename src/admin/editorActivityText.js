@@ -21,6 +21,9 @@ const ACTION_LABELS = {
     COMMENT_DELETE: '댓글 삭제',
     EDITOR_CITIES: '담당 여행지 지정',
     ROLE_CHANGE: '회원 권한 변경',
+    RANKING_REFRESH: '순위 다시 계산',
+    RANKING_EXCLUDE: '순위에서 빼기',
+    RANKING_INCLUDE: '순위에 다시 넣기',
 };
 
 // 지운 기록이라 한눈에 봐야 하는 것

@@ -44,6 +44,12 @@ export const adminApi = {
     searchTour: (cityId, params) => get(`/cities/${cityId}/tour`, params),
     importTour: (cityId, contentId) => post(`/cities/${cityId}/tour/import`, { contentId }),
 
+    // 많이 가는 곳 순위 (관광공사 내비게이션 검색 기준)
+    listRankings: (cityId) => get(`/cities/${cityId}/rankings`),
+    refreshRankings: (cityId) => post(`/cities/${cityId}/rankings/refresh`),
+    excludeRanking: (cityId, spotId) => post(`/cities/${cityId}/rankings/exclusions`, { spotId }),
+    includeRanking: (cityId, spotId) => post(`/cities/${cityId}/rankings/exclusions/${spotId}/delete`),
+
     listReports: () => get('/reports'),
     resolveReport: (targetType, targetId, action) => post('/reports/resolve', { targetType, targetId, action }),
 

@@ -302,6 +302,42 @@ $community-like: #e0575b;
 }
 
 // 기존 목록 CSS 가 중첩 선택자(:nth-child)로 글자 크기·여백을 덮어써서 !important 로 고정
+// 많이 가는 곳 순위 배지 (TOP 10)
+.map .RightControlbar_contents_li .spot-card__rank {
+    display: block;
+    width: fit-content;
+    margin: 0 0 4px !important;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background-color: #fff3e6;
+    color: #c2410c !important;
+    font-size: 11px !important;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+// 추천 장소 정렬: 추천순 / 인기순
+.map .spot-toolbar .spot-toolbar__sort {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+
+    button {
+        padding: 4px 10px;
+        border: 1px solid $community-line;
+        border-radius: 999px;
+        background-color: #fff;
+        font-size: 12px;
+        cursor: pointer;
+
+        &.is-active {
+            border-color: #c2410c;
+            background-color: #c2410c;
+            color: #fff;
+        }
+    }
+}
+
 .map .RightControlbar_contents_li .spot-card__badge {
     display: block;
     width: fit-content;

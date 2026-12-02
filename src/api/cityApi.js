@@ -8,3 +8,7 @@ export const fetchCities = () =>
 // 여행지 월별 여행 정보 [{ month, description }] (관리자가 입력한 달만)
 export const fetchMonthInfo = (cityName) =>
     axios.get(`${API_URL}/place/month/${encodeURIComponent(cityName)}`).then((response) => response.data.body);
+
+// 여행지 장소 순위 { popular: { periodKey, basis, items: [{ spotId, rank }] } | null } (많이 가는 곳, 관광공사 내비 검색 기준)
+export const fetchCityRankings = (cityName) =>
+    axios.get(`${API_URL}/cities/${encodeURIComponent(cityName)}/rankings`).then((response) => response.data.body);

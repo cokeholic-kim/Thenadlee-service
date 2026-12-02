@@ -9,6 +9,7 @@ import PostManager from './PostManager';
 import SpotManager from './SpotManager';
 import TourImportPanel from './TourImportPanel';
 import CityMediaManager from './CityMediaManager';
+import RankingPanel from './RankingPanel';
 import { isAdmin } from './roles';
 import { toast, toastError, confirmDialog } from '../ui/feedback';
 
@@ -55,6 +56,7 @@ const CityEditPanel = () => {
                 <>
                     <CityForm key={city.id} initial={toCityForm(city)} onSave={onSave} onDelete={isAdmin(role) ? onDelete : null} />
                     <SpotManager cityId={city.id} city={city} spots={city.spots} onChanged={load} />
+                    {city.region === 'DOMESTIC' && <RankingPanel cityId={city.id} />}
                     {city.region === 'DOMESTIC' && <TourImportPanel cityId={city.id} onImported={load} />}
                     <PostManager cityId={city.id} posts={city.posts} onChanged={load} />
                     <CityMediaManager cityId={city.id} />

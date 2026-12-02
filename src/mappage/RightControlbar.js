@@ -12,6 +12,7 @@ import { countTags, hasTag, tagText } from '../community/spotTags';
 import { CATEGORY_MIN_SPOTS } from '../seo/pageMeta';
 import '../community/Community.scss';
 import { useSpotCategoryRequest, useSpotFormRequest, useSpotTagRequest } from './mapPanelEvents';
+import { usePopularRankMap } from '../ranking/useCityRankings';
 
 // 필터에 보일 해시태그 수 (공식 → 많이 달린 순)
 const MAX_TAG_FILTERS = 10;
@@ -45,8 +46,24 @@ const TagFilter = ({ tags, value, onChange }) => (tags.length === 0 ? null : (
     </div>
 ));
 
-const SpotToolbar = ({ filters, onRegister }) => (
+// 정렬: 추천순(운영진 → 여행자, 기본) / 인기순(많이 가는 곳 순위가 있는 장소 먼저) — 순위가 있는 여행지만 보임
+const SORTS = { RECOMMENDED: 'RECOMMENDED', POPULAR: 'POPULAR' };
+const SortToggle = ({ sort, onChange }) => (
+    <div className="spot-toolbar__sort" role="group" aria-label="정렬">
+        <button type="button" className={sort === SORTS.RECOMMENDED ? 'is-active' : ''} aria-pressed={sort === SORTS.RECOMMENDED} onClick={() => onChange(SORTS.RECOMMENDED)}>추천순</button>
+        <button type="button" className={sort === SORTS.POPULAR ? 'is-active' : ''} aria-pressed={sort === SORTS.POPULAR} onClick={() => onChange(SORTS.POPULAR)}>👣 인기순</button>
+    </div>
+);
+
+const sortSpots = (spots, sort, rankMap) => {
+    if (sort !== SORTS.POPULAR) return spots;
+    const rankOf = (spot) => rankMap.get(spot.id) ?? Number.MAX_SAFE_INTEGER;
+    return spots.map((spot, index) => ({ spot, index })).sort((a, b) => rankOf(a.spot) - rankOf(b.spot) || a.index - b.index).map((item) => item.spot);
+};
+
+const SpotToolbar = ({ filters, onRegister, sortControl }) => (
     <div className="spot-toolbar">
+        {sortControl}
         <div className="spot-toolbar__filters">
             {SPOT_FILTERS.map((option) => (
                 <button key={option.value} type="button" className={filters.source === option.value ? 'is-active' : ''}
@@ -98,6 +115,10 @@ function RightControlPage({ place, onLocate, highlightId, mobileHidden }) {
     const rightdata = useSelector(state=>state.add.right)
     const center = useMemo(() => ({ lat: place.lat, lng: place.lon }), [place.lat, place.lon])
     const filters = useSpotFilters(rightdata)
+    // 많이 가는 곳 순위 (관광공사 내비게이션 검색 기준, 국내 여행지만): 카드 배지·인기순 정렬
+    const rankMap = usePopularRankMap(places)
+    const [sort, setSort] = useState(SORTS.RECOMMENDED)
+    const shown = sortSpots(filters.visible, sort, rankMap)
     // 지도 장소 말풍선의 "추천 장소로 등록" → 이름·위치를 채운 등록 창
     useSpotFormRequest((prefill) => actions.open('form', null, prefill))
 
@@ -108,9 +129,9 @@ function RightControlPage({ place, onLocate, highlightId, mobileHidden }) {
                     <p>추천장소</p>
                 </div>
                 <GroupMapBanner />
-                <SpotToolbar filters={filters} onRegister={() => actions.open('form')} />
+                <SpotToolbar filters={filters} onRegister={() => actions.open('form')} sortControl={rankMap.size > 0 && <SortToggle sort={sort} onChange={setSort} />} />
                 <ul className=" RightControlbar_contents">
-                    {filters.visible.map((d)=><AddSpot key={d.id} spot={d} onLocate={onLocate} isLocated={highlightId === d.id} onOpen={(spot) => actions.open('detail', spot)}/>)}
+                    {shown.map((d)=><AddSpot key={d.id} spot={d} rank={rankMap.get(d.id)} onLocate={onLocate} isLocated={highlightId === d.id} onOpen={(spot) => actions.open('detail', spot)}/>)}
                 </ul>
             </div>
             <SpotModals cityName={places} center={center} provider={providerFor(place.region)} actions={actions} />

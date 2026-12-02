@@ -45,7 +45,10 @@ const useAddSpot = (spot) => {
     };
 };
 
-const AddSpot = ({spot, onOpen, onLocate, isLocated}) => {
+// 많이 가는 곳 TOP 10 (관광공사 내비게이션 검색 기준)
+const RankBadge = ({ rank }) => (rank ? <span className="spot-card__rank" title="많이 가는 곳 (한국관광공사 내비게이션 검색 기준)">👣 {rank}위</span> : null);
+
+const AddSpot = ({spot, onOpen, onLocate, isLocated, rank}) => {
     const { spotName: spotname, imageUrl: img } = spot;
     // 현재 선택한 일차에 장소 담기 (담은 장소는 추천 목록에서 빠짐)
     const onclick = useAddSpot(spot);
@@ -57,6 +60,7 @@ const AddSpot = ({spot, onOpen, onLocate, isLocated}) => {
                     : <SpotThumbPlaceholder category={spot.category} className='RightControlbar_contents_img_i'/>}
             </div>
             <div className=" RightControlbar_contents_p">
+                <RankBadge rank={rank} />
                 <SpotBadge spot={spot} />
                 <div className='RightControlbar_contents_p_left'>
                     <p><span>{spotname}</span></p>

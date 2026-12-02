@@ -165,3 +165,30 @@ $search-max-width: 440px;
 .map-search__results .map-search__badge.is-twin {
     background: var(--color-secondary);
 }
+
+// 검색 전 제안 (많이 가는 곳): 순위 숫자 + 이름
+.map-search__results .map-search__ranked {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    column-gap: 8px;
+    align-items: center;
+
+    .map-search__rank {
+        grid-row: span 2;
+        color: var(--color-primary-strong);
+        font-size: 16px;
+        font-weight: 800;
+        text-align: center;
+    }
+}
+
+.map-search__group .map-search__basis {
+    margin-left: 6px;
+    color: var(--color-sub);
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.map-search__results .map-search__badge.is-done {
+    background: var(--color-sub);
+}
