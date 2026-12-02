@@ -5,6 +5,17 @@ import { toast, toastError } from '../ui/feedback';
 import { periodText } from '../ranking/useCityRankings';
 
 // 관리자 여행지 편집: "많이 가는 곳" 순위 (관광공사 내비게이션 검색 기준) — 다시 계산, 순위에서 빼기·다시 넣기, 추천 장소 후보
+// 다시 계산: 서버가 한 번에 몇 지역씩만 받으므로 남은 지역이 없을 때까지 이어서 부름 (지역 수만큼 넉넉히 반복 상한)
+const MAX_REFRESH_CALLS = 10;
+const refreshAll = async (cityId, onProgress) => {
+    let data = await adminApi.refreshRankings(cityId, true);
+    for (let call = 1; call < MAX_REFRESH_CALLS && data.areaStale > 0; call += 1) {
+        onProgress(data);
+        data = await adminApi.refreshRankings(cityId, false); // eslint-disable-line no-await-in-loop
+    }
+    return data;
+};
+
 const useRankings = (cityId) => {
     const [data, setData] = useState(null);
     const [busy, setBusy] = useState(false);
@@ -19,7 +30,7 @@ const useRankings = (cityId) => {
         setBusy(false);
     };
     useEffect(() => { setData(null); run(() => adminApi.listRankings(cityId)); }, [cityId]); // eslint-disable-line react-hooks/exhaustive-deps
-    return { data, busy, run };
+    return { data, setData, busy, run };
 };
 
 const RankRow = ({ item, busy, onToggle }) => (
@@ -45,7 +56,7 @@ const RankingBody = ({ data, busy, onToggle }) => {
     if (!data.periodKey) return <p className="admin__hint">아직 계산한 순위가 없어요. "다시 계산"을 눌러 주세요.</p>;
     return (
         <>
-            <p className="admin__hint">{data.basis} · {periodText(data.periodKey)} 자료 · {data.computedAt} 계산. 지도 검색창 제안과 추천 목록 배지에 위에서 10곳이 보여요. 공사 중이거나 계절이 맞지 않는 곳은 빼 주세요.</p>
+            <p className="admin__hint">{data.basis} · {periodText(data.periodKey)} 자료 · {data.computedAt} 계산 · 지역 자료 {data.areaTotal - data.areaStale}/{data.areaTotal}곳. 지도 검색창 제안과 추천 목록 배지에 위에서 10곳이 보여요. 공사 중이거나 계절이 맞지 않는 곳은 빼 주세요.</p>
             {data.items.length === 0 && <p>짝지어진 추천 장소가 없어요.</p>}
             <ol className="admin-list">{data.items.map((item) => <RankRow key={item.spotId} item={item} busy={busy} onToggle={onToggle} />)}</ol>
             <Candidates candidates={data.candidates} />
@@ -54,15 +65,15 @@ const RankingBody = ({ data, busy, onToggle }) => {
 };
 
 const RankingPanel = ({ cityId }) => {
-    const { data, busy, run } = useRankings(cityId);
+    const { data, setData, busy, run } = useRankings(cityId);
     const toggle = (item) => run(() => (item.excluded ? adminApi.includeRanking(cityId, item.spotId) : adminApi.excludeRanking(cityId, item.spotId)),
         item.excluded ? `"${item.spotName}"을(를) 순위에 다시 넣었어요.` : `"${item.spotName}"을(를) 순위에서 뺐어요.`);
     return (
         <section className="admin-section">
             <h2>많이 가는 곳 순위</h2>
             <p className="admin__hint">한국관광공사 기초지자체 중심 관광지(TMAP 내비게이션 목적지 검색) 월별 순위를 추천 장소와 짝지어 만들어요. 자료는 일주일마다 화면이 열릴 때 조금씩 새로 받아요.</p>
-            <button type="button" className="admin-button" disabled={busy} onClick={() => run(() => adminApi.refreshRankings(cityId), '순위를 다시 계산했어요.')}>
-                {busy ? '계산 중… (지역이 많으면 몇 초 걸려요)' : '다시 계산 (모든 지역 자료 새로 받기)'}
+            <button type="button" className="admin-button" disabled={busy} onClick={() => run(() => refreshAll(cityId, setData), '순위를 다시 계산했어요.')}>
+                {busy ? `계산 중…${data?.areaTotal ? ` (지역 ${data.areaTotal - data.areaStale}/${data.areaTotal})` : ''}` : '다시 계산 (모든 지역 자료 새로 받기)'}
             </button>
             {data === null ? <p>불러오는 중…</p> : <RankingBody data={data} busy={busy} onToggle={toggle} />}
         </section>

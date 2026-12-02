@@ -46,7 +46,7 @@ export const adminApi = {
 
     // 많이 가는 곳 순위 (관광공사 내비게이션 검색 기준)
     listRankings: (cityId) => get(`/cities/${cityId}/rankings`),
-    refreshRankings: (cityId) => post(`/cities/${cityId}/rankings/refresh`),
+    refreshRankings: (cityId, restart) => post(`/cities/${cityId}/rankings/refresh`, { restart }),
     excludeRanking: (cityId, spotId) => post(`/cities/${cityId}/rankings/exclusions`, { spotId }),
     includeRanking: (cityId, spotId) => post(`/cities/${cityId}/rankings/exclusions/${spotId}/delete`),
 
