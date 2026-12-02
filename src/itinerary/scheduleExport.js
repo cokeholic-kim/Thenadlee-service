@@ -3,6 +3,7 @@ import { categoryLabel } from '../community/spotCategories';
 import { findTravelMode } from '../route/travelModes';
 import { formatStay, travelModeLabel } from './timetable';
 import { dateOfDay } from './tripDates';
+import { siteSignature } from '../config/site';
 
 // 일정표(이미지·인쇄·엑셀) 데이터: 시간표 계산 결과를 일차·장소 줄로 정리 (브라우저에서만)
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -46,5 +47,5 @@ export const scheduleSheets = (schedule) => {
     const rows = schedule.days.flatMap((day) => day.rows.map((row) => [
         `${day.dayNo}일차`, day.dateLabel, row.order, row.arrive, row.leave, row.spotName, row.category, row.stay, row.travelText, row.travelMinutes, row.memo,
     ]));
-    return [{ name: '일정표', rows: [...info, HEADER, ...rows], widths: WIDTHS, boldRows: [0, info.length] }];
+    return [{ name: '일정표', rows: [...info, HEADER, ...rows, [], [siteSignature()]], widths: WIDTHS, boldRows: [0, info.length] }];
 };

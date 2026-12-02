@@ -8,6 +8,7 @@ import useCardExport from './useCardExport';
 import { isKakaoShareAvailable } from '../share/kakaoShare';
 import './Summary.scss';
 import { toastError } from '../ui/feedback';
+import { siteSignature } from '../config/site';
 
 const SummaryStats = ({ summary }) => (
     <dl className="summary-stats">
@@ -62,7 +63,7 @@ const SummaryCard = React.forwardRef(({ summary }, ref) => {
             {summary.photos.length > 0 && <SummaryPhotos photos={summary.photos} />}
             {summary.days.length > 0 && <SummaryRoute days={summary.days} />}
             <SummaryStats summary={summary} />
-            <p className="summary-card__footer">더 나들이 · 함께 떠난 여행</p>
+            <p className="summary-card__footer">{siteSignature('함께 떠난 여행')}</p>
         </div>
     );
 });

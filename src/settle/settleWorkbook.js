@@ -1,5 +1,6 @@
 import { BASE_CURRENCY } from '../group/expenseFormat';
 import { expenseShares, originalAmount, SPLIT } from './settleCalc';
+import { siteSignature } from '../config/site';
 
 // 정산 계산기 → 엑셀 시트 (정산 · 보낼 돈 · 지출). 금액은 숫자 칸이라 엑셀에서 바로 합계를 낼 수 있음
 const nameOf = (people, id) => people.find((person) => person.id === id)?.name || '';
@@ -21,7 +22,7 @@ const expenseRow = (people, expense) => {
 export const settleSheets = ({ people, expenses, rows, list, total }) => [
     {
         name: '정산',
-        rows: [['이름', '낸 돈(원)', '부담(원)', '정산(원)', '상태'], ...rows.map((row) => [row.name, row.paid, row.owed, Math.abs(row.balance), balanceState(row.balance)]), [], ['총 사용 금액(원)', total]],
+        rows: [['이름', '낸 돈(원)', '부담(원)', '정산(원)', '상태'], ...rows.map((row) => [row.name, row.paid, row.owed, Math.abs(row.balance), balanceState(row.balance)]), [], ['총 사용 금액(원)', total], [], [siteSignature('정산 계산기')]],
         widths: [14, 14, 14, 14, 10], boldRows: [0, rows.length + 2],
     },
     {

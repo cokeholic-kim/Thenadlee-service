@@ -4,6 +4,7 @@
 //   직접 정하기: 원래 통화 금액 합계가 지출 금액과 같아야 하고, 사람별로 원화 반올림한 차이는 낸 사람(없으면 첫 사람)에게
 //   잔액 = 낸 돈 - 부담할 돈 (양수면 받을 돈, 음수면 보낼 돈), 송금은 금액 큰 순으로 짝지어 횟수를 줄임
 import { BASE_CURRENCY, money, won } from '../group/expenseFormat';
+import { siteOrigin, siteSignature } from '../config/site';
 
 export const SPLIT = { EQUAL: 'EQUAL', CUSTOM: 'CUSTOM' };
 export const LIMITS = { people: 30, expenses: 200, nameLength: 20, titleLength: 50, maxAmount: 100000000, maxRate: 100000 };
@@ -109,7 +110,7 @@ export const summaryText = (rows, list, total, expenses = []) => [
     list.length ? '보낼 돈' : '보낼 돈이 없어요.',
     ...list.map((item) => `${item.from} → ${item.to} ${won(item.amount)}`),
     '',
-    '더 나들이 정산 계산기',
+    `${siteSignature('정산 계산기')} ${siteOrigin()}/settle`,
 ].join('\n');
 
 /** 카카오톡 메시지용 짧은 글 (보낼 돈만, 메시지 글자 수 제한 때문에 표는 뺌) */

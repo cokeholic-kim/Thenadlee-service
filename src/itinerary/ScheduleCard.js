@@ -1,5 +1,5 @@
 import React from 'react';
-import { SITE_NAME } from '../config/site';
+import { siteSignature } from '../config/site';
 
 const ScheduleDay = ({ day }) => (
     <section className="schedule-card__day">
@@ -25,7 +25,7 @@ const ScheduleCard = React.forwardRef(({ schedule }, ref) => (
         <p className="schedule-card__meta">{schedule.cityName} · {schedule.dayCount}일 · {schedule.travelMode}{schedule.period && ` · ${schedule.period}`}</p>
         <h2 className="schedule-card__title">{schedule.title}</h2>
         {schedule.days.map((day) => <ScheduleDay key={day.dayNo} day={day} />)}
-        <p className="schedule-card__footer">{SITE_NAME} · 이동 시간은 길찾기 결과 기준이고 "약"은 어림값이에요</p>
+        <p className="schedule-card__footer">{siteSignature()} · 이동 시간은 길찾기 결과 기준이고 "약"은 어림값이에요</p>
     </div>
 ));
 

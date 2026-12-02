@@ -1,4 +1,4 @@
-import { SITE_NAME, SITE_URL } from '../config/site';
+import { SITE_NAME, SITE_URL, siteHost } from '../config/site';
 import { downloadBlob } from '../export/download';
 import { dateOfDay } from './tripDates';
 import { computeTimetables } from './scheduleTimetables';
@@ -30,8 +30,6 @@ const localStamp = (date) => `${date.getFullYear()}${pad(date.getMonth() + 1)}${
 const utcStamp = (date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
 const atMinutes = (dayDate, minutes) => new Date(dayDate.getTime() + minutes * MILLIS_PER_MINUTE);
-
-const siteHost = () => (SITE_URL ? new URL(SITE_URL).host : window.location.host);
 
 const eventLines = (itinerary, day, item, row, dayDate) => [
     'BEGIN:VEVENT',

@@ -1,4 +1,5 @@
 import { BASE_CURRENCY, categoryLabel } from './expenseFormat';
+import { siteSignature } from '../config/site';
 
 // 모임 정산 → 엑셀 시트 (정산 · 보낼 돈 · 지출 · 송금 완료). 서버가 준 정산 결과(overview)를 그대로 옮김, 브라우저에서만 만듦
 const SPLIT_LABELS = { EQUAL: '똑같이', CUSTOM: '사람별 금액' };
@@ -17,7 +18,7 @@ const memberRow = (member) => [member.name, member.paid, member.owed, member.sen
 export const groupSettlementSheets = (overview) => [
     {
         name: '정산',
-        rows: [['이름', '낸 돈(원)', '부담(원)', '보낸 돈(원)', '받은 돈(원)', '남은 정산(원, +받을 돈 / -보낼 돈)'], ...overview.members.map(memberRow), [], ['총 사용 금액(원)', overview.totalKrw]],
+        rows: [['이름', '낸 돈(원)', '부담(원)', '보낸 돈(원)', '받은 돈(원)', '남은 정산(원, +받을 돈 / -보낼 돈)'], ...overview.members.map(memberRow), [], ['총 사용 금액(원)', overview.totalKrw], [], [siteSignature('정산 도우미')]],
         widths: [14, 14, 14, 14, 14, 30], boldRows: [0, overview.members.length + 2],
     },
     {

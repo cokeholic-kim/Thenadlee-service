@@ -7,6 +7,7 @@ import { downloadXlsx } from '../export/download';
 import { groupSettlementSheets } from './groupSettlementWorkbook';
 import './SettlementReport.scss';
 import { toast } from '../ui/feedback';
+import { siteSignature } from '../config/site';
 
 const BundleSection = ({ bundle }) => (
     <section className="report-bundle">
@@ -69,7 +70,7 @@ const ReportCard = React.forwardRef(({ report }, ref) => (
             describe={(item) => `${item.title} (${item.shares.map((share) => `${share.name} ${number(share.shareKrw)}`).join(', ')})`} />}
         <PerPersonSection report={report} />
         {(report.transfers.length > 0 || report.settled) && <TransferSection report={report} />}
-        <p className="report-card__footer">더 나들이 · 정산 도우미</p>
+        <p className="report-card__footer">{siteSignature('정산 도우미')}</p>
     </div>
 ));
 
