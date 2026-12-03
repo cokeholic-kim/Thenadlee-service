@@ -91,6 +91,20 @@ export const sharePlan = async ({ title, description, url, imageUrl }) => {
     });
 };
 
+/** 매거진 글 공유: 카카오톡 피드(표지·제목·요약) + "글 읽기". 공개 글만 */
+export const shareArticle = async ({ title, description, path, imageUrl }) => {
+    trackEvent('share', { method: 'kakao_article' });
+    const Kakao = await loadSdk();
+    const url = absoluteUrl(path);
+    const link = { mobileWebUrl: url, webUrl: url };
+    const image = imageUrl ? (imageUrl.startsWith('/') ? absoluteUrl(imageUrl) : imageUrl) : absoluteUrl(INVITE_IMAGE_PATH);
+    Kakao.Share.sendDefault({
+        objectType: 'feed',
+        content: { title, description: shorten(description), imageUrl: image, link },
+        buttons: [{ title: '글 읽기', link }],
+    });
+};
+
 /** 공개 일정 페이지 공유: 카카오톡 피드(사진·제목·링크). 링크는 누구나 볼 수 있는 공개 일정만 */
 export const shareItinerary = async ({ title, description, path, imageUrl }) => {
     trackEvent('share', { method: 'kakao_itinerary' });

@@ -11,12 +11,16 @@ import { trackEvent } from '../analytics/analytics';
 import { useCityGuide, useFestivalVideos } from './useCityGuide';
 import { MONTHS, guideMonths, guidePath, parseMonth } from './guidePaths';
 import { seasonalSpots, temperatureChange } from './guideContent';
+import useCityArticles from '../article/useCityArticles';
+import ArticleCard from '../article/ArticleCard';
+import '../article/Article.scss';
 import '../community/SpotMedia.scss';
 import './CityGuide.scss';
 
 // 보여 줄 장소·일정 수 (장소는 계절에 맞는 종류 먼저)
 const SPOT_COUNT = 8;
 const ITINERARY_COUNT = 4;
+const ARTICLE_COUNT = 3;
 
 const MonthNav = ({ cityName, month, available }) => (
     <nav className="city-guide__months" aria-label="다른 달 여행 가이드">
@@ -66,22 +70,39 @@ const ItinerarySection = ({ label, itineraries }) => (itineraries.length === 0 ?
     </section>
 ));
 
+// 에디터가 쓴 그 여행지 매거진 글 (없으면 안 보임)
+const ArticleSection = ({ label, articles }) => (articles.length === 0 ? null : (
+    <section className="city-guide__section">
+        <h2>에디터가 쓴 {label} 여행 이야기</h2>
+        <ul className="article-grid">{articles.slice(0, ARTICLE_COUNT).map((article) => <ArticleCard key={article.id} article={article} />)}</ul>
+    </section>
+));
+
+// 가이드 머리: 제목·달 고르기·그달 정보
+const GuideIntro = ({ label, cityName, month, guide, info }) => (
+    <>
+        <p className="city-guide__eyebrow">{label} 여행 가이드</p>
+        <h1>{label} {month}월 여행</h1>
+        <MonthNav cityName={cityName} month={month} available={guideMonths(guide.months)} />
+        <section className="city-guide__info">
+            <h2>{month}월 날씨·옷차림·축제</h2>
+            <p>{info.description}</p>
+            {temperatureChange(guide.months, month) && <p className="city-guide__compare">{temperatureChange(guide.months, month)}</p>}
+        </section>
+    </>
+);
+
 const GuideBody = ({ cityName, month, guide, info }) => {
     const label = CITY_NAMES[cityName] || cityName;
     const festivalVideos = useFestivalVideos(cityName, month, true);
+    const articles = useCityArticles(cityName);
     return (
         <>
-            <p className="city-guide__eyebrow">{label} 여행 가이드</p>
-            <h1>{label} {month}월 여행</h1>
-            <MonthNav cityName={cityName} month={month} available={guideMonths(guide.months)} />
-            <section className="city-guide__info">
-                <h2>{month}월 날씨·옷차림·축제</h2>
-                <p>{info.description}</p>
-                {temperatureChange(guide.months, month) && <p className="city-guide__compare">{temperatureChange(guide.months, month)}</p>}
-            </section>
+            <GuideIntro label={label} cityName={cityName} month={month} guide={guide} info={info} />
             <Link className="city-guide__cta" to={`/map/${encodeURIComponent(cityName)}`} onClick={() => trackEvent('guide_cta', { city: cityName, month })}>{label} {month}월 일정 만들기 →</Link>
             <FestivalSection label={label} month={month} videos={festivalVideos} />
             <SpotSection label={label} cityName={cityName} month={month} spots={guide.spots} />
+            <ArticleSection label={label} articles={articles} />
             <ItinerarySection label={label} itineraries={guide.itineraries} />
         </>
     );

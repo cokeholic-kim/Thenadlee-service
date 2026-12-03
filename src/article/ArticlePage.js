@@ -8,6 +8,7 @@ import { articlePageMeta, PAGE_META } from '../seo/pageMeta';
 import { editorPath } from '../editor/editorPaths';
 import ArticleBlocks from './ArticleBlocks';
 import ArticleCard from './ArticleCard';
+import ArticleShare from './ArticleShare';
 import { ARTICLES_PATH, articlePath } from './articlePaths';
 import './Article.scss';
 
@@ -45,6 +46,7 @@ const ArticleBody = ({ data }) => (
     <article className="article-page">
         <ArticleHeader data={data} />
         <div className="article-page__content"><ArticleBlocks blocks={data.blocks} /></div>
+        <ArticleShare data={data} />
         <div className="article-page__cta">
             <Link to={`/map/${data.article.cityName}`}>{data.article.cityDisplayName || data.article.cityName} 일정 직접 만들기</Link>
             <Link to={ARTICLES_PATH}>매거진 다른 글 보기</Link>
