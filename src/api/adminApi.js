@@ -57,6 +57,16 @@ export const adminApi = {
     deletePost: (postId) => post(`/posts/${postId}/delete`),
 
     listItineraries: (status) => get('/itineraries', { status }),
+    // 나들이 매거진: 에디터는 자기 글, 관리자는 전체. 글 { cityName, title, summary, coverImageUrl, blocks: [{ type, text, imageUrl, itineraryId }] }
+    listArticles: () => get('/articles'),
+    getArticle: (id) => get(`/articles/${id}`),
+    createArticle: (form) => post('/articles', form),
+    updateArticle: (id, form) => post(`/articles/${id}`, form),
+    deleteArticle: (id) => post(`/articles/${id}/delete`),
+    publishArticle: (id, publish) => post(`/articles/${id}/publish`, { publish }),
+    // 관리자만: 메인 배너 { featured, order, from, until }, 숨기기·다시 공개 (HIDDEN|PUBLISHED)
+    featureArticle: (id, form) => post(`/articles/${id}/feature`, form),
+    changeArticleStatus: (id, status) => post(`/articles/${id}/status`, { status }),
     changeItineraryStatus: (id, status) => post(`/itineraries/${id}/status`, { status }),
     changeItineraryFeatured: (id, featured) => post(`/itineraries/${id}/featured`, { featured }),
 

@@ -1,0 +1,319 @@
+// 나들이 매거진 (목록·글 페이지)
+.article-list {
+    max-width: 1080px;
+    margin: 40px auto 80px;
+    padding: 0 16px;
+
+    h1 {
+        font-size: 28px;
+    }
+}
+
+.article-list__intro {
+    margin: 8px 0 20px;
+    color: var(--color-sub);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.article-list__filter {
+    min-height: 40px;
+    margin-bottom: 20px;
+    padding: 0 12px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background-color: #fff;
+    font: inherit;
+    font-size: 14px;
+}
+
+.article-list__message {
+    margin: 40px 0;
+    color: var(--color-sub);
+    text-align: center;
+}
+
+.article-list__more {
+    display: block;
+    margin: 24px auto 0;
+    min-height: 44px;
+    padding: 0 28px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.article-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.article-card a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    transition: box-shadow 0.15s;
+
+    &:hover,
+    &:focus-visible {
+        box-shadow: 0 6px 18px rgb(0 0 0 / 10%);
+    }
+}
+
+.article-card__cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+    background: var(--color-secondary-soft);
+    font-size: 40px;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.article-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px 16px;
+
+    strong {
+        font-size: 17px;
+        line-height: 1.4;
+    }
+
+    p {
+        display: -webkit-box;
+        margin: 0;
+        overflow: hidden;
+        color: var(--color-sub);
+        font-size: 14px;
+        line-height: 1.5;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+}
+
+.article-card__city {
+    color: var(--color-secondary);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.article-card__meta {
+    margin-top: auto;
+    color: var(--color-sub);
+    font-size: 13px;
+}
+
+.article-page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 28px 16px 64px;
+    color: var(--color-text);
+    line-height: 1.75;
+
+    h1 {
+        margin: 6px 0 10px;
+        font-size: 30px;
+        line-height: 1.35;
+    }
+}
+
+.article-page__status {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--color-primary-soft);
+    font-size: 14px;
+}
+
+.article-page__city {
+    color: var(--color-secondary);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.article-page__summary {
+    margin: 0 0 10px;
+    color: var(--color-sub);
+    font-size: 17px;
+}
+
+.article-page__byline {
+    margin: 0 0 20px;
+    color: var(--color-sub);
+    font-size: 14px;
+
+    a {
+        color: inherit;
+    }
+}
+
+.article-page__cover {
+    display: block;
+    width: 100%;
+    max-height: 460px;
+    margin-bottom: 28px;
+    border-radius: var(--radius-card);
+    object-fit: cover;
+}
+
+.article-page__content {
+    font-size: 17px;
+
+    h2 {
+        margin: 36px 0 12px;
+        font-size: 22px;
+        line-height: 1.4;
+    }
+
+    p {
+        margin: 0 0 18px;
+        white-space: pre-line;
+    }
+}
+
+.article-page__figure {
+    margin: 24px 0;
+
+    img {
+        display: block;
+        width: 100%;
+        border-radius: var(--radius-card);
+    }
+
+    figcaption {
+        margin-top: 8px;
+        color: var(--color-sub);
+        font-size: 14px;
+        text-align: center;
+    }
+}
+
+.article-itinerary {
+    display: flex;
+    gap: 16px;
+    margin: 28px 0;
+    padding: 16px;
+    border: 2px solid var(--color-secondary-soft);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.article-itinerary__thumb {
+    flex: 0 0 120px;
+    height: 120px;
+    overflow: hidden;
+    border-radius: 10px;
+
+    img,
+    .spot-thumb-placeholder {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.article-itinerary__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+
+    strong {
+        font-size: 18px;
+    }
+}
+
+.article-itinerary__label {
+    color: var(--color-secondary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.article-itinerary__note,
+.article-itinerary__spots {
+    margin: 0;
+}
+
+.article-itinerary__meta,
+.article-itinerary__spots {
+    color: var(--color-sub);
+    font-size: 13px;
+}
+
+.article-itinerary__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 8px;
+
+    a {
+        color: var(--color-secondary-strong);
+        font-size: 14px;
+    }
+}
+
+.article-itinerary__start {
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: var(--color-secondary);
+    color: #fff !important;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.article-page__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin: 36px 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-line);
+
+    a {
+        color: var(--color-secondary-strong);
+        font-weight: 600;
+    }
+}
+
+.article-page__related h2 {
+    font-size: 20px;
+}
+
+@media (max-width: 600px) {
+    .article-page h1 {
+        font-size: 24px;
+    }
+
+    .article-itinerary {
+        flex-direction: column;
+    }
+
+    .article-itinerary__thumb {
+        flex-basis: auto;
+        height: 160px;
+    }
+}

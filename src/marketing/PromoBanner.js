@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PROMOTIONS } from './mainContent';
+import useFeaturedArticles from './useFeaturedArticles';
 import './PromoBanner.scss';
 
 const SLIDE_MILLIS = 6000;
@@ -24,8 +25,8 @@ const useAutoSlide = (count, paused) => {
 // 사이트 안 주소는 Link, #places 는 여행지 목록으로 스크롤, 외부(제휴) 주소는 새 창 + 광고 링크 표시
 const PromoLink = ({ promotion, onScroll }) => {
     if (promotion.url) {
-        const rel = promotion.sponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
-        return <a className='promoBanner__link' href={promotion.url} target='_blank' rel={rel}>{promotion.linkLabel}</a>;
+        return <a className='promoBanner__link' href={promotion.url} target='_blank'
+            rel={promotion.sponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}>{promotion.linkLabel}</a>;
     }
     if (promotion.path?.startsWith('#')) {
         return <a className='promoBanner__link' href={promotion.path} onClick={onScroll}>{promotion.linkLabel}</a>;
@@ -33,8 +34,11 @@ const PromoLink = ({ promotion, onScroll }) => {
     return <Link className='promoBanner__link' to={promotion.path}>{promotion.linkLabel}</Link>;
 };
 
+// 매거진 글 배너는 표지 사진을 배경으로 (글씨가 보이게 어둡게 덮음)
+const slideStyle = (promotion) => (promotion.image ? { backgroundImage: `linear-gradient(90deg, rgb(0 0 0 / 70%), rgb(0 0 0 / 25%)), url("${promotion.image}")` } : undefined);
+
 const Slide = ({ promotion, active, onScroll }) => (
-    <li className={`promoBanner__slide is-${promotion.theme}`} aria-hidden={!active}>
+    <li className={`promoBanner__slide is-${promotion.theme}`} style={slideStyle(promotion)} aria-hidden={!active}>
         <span className='promoBanner__label'>{promotion.sponsored ? '광고' : promotion.label}</span>
         <h2>{promotion.title}</h2>
         <p>{promotion.description}</p>
@@ -51,9 +55,10 @@ const Dots = ({ count, index, onSelect }) => (
     </div>
 );
 
-// 메인 배너: 서비스 기능 소개·계절 기획전·제휴(항공권·관광 홍보) 배너를 돌아가며 보여 줌
+// 메인 배너: 관리자가 고른 매거진 글(먼저) + 서비스 기능 소개·계절 기획전·제휴(항공권·관광 홍보) 배너를 돌아가며 보여 줌
 const PromoBanner = ({ onScroll }) => {
-    const promotions = useMemo(() => PROMOTIONS.filter((item) => isActive(item, new Date().toISOString().slice(0, 10))), []);
+    const articles = useFeaturedArticles();
+    const promotions = useMemo(() => [...articles, ...PROMOTIONS.filter((item) => isActive(item, new Date().toISOString().slice(0, 10)))], [articles]);
     const [paused, setPaused] = useState(false);
     const [index, setIndex] = useAutoSlide(promotions.length, paused);
     if (promotions.length === 0) return null;

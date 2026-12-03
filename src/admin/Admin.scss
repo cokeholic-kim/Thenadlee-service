@@ -753,3 +753,114 @@ $admin-radius: 6px;
         }
     }
 }
+
+// 매거진 글 편집 (블록 편집기·일정 고르기)
+.admin-article-form {
+    max-width: 820px;
+}
+
+.admin-blocks__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-blocks__item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid $admin-line;
+    border-left: 4px solid $admin-line;
+    border-radius: $admin-radius;
+    background: #fff;
+
+    &.is-heading { border-left-color: #f2a65a; }
+    &.is-image { border-left-color: #2f80ed; }
+    &.is-itinerary { border-left-color: #3a9ea5; }
+}
+
+.admin-blocks__head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    strong {
+        flex: 1;
+    }
+}
+
+.admin-blocks__add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px dashed $admin-line;
+    border-radius: $admin-radius;
+
+    span {
+        margin-right: 4px;
+        color: $admin-sub;
+        font-weight: 600;
+    }
+}
+
+.admin-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    p {
+        margin: 0;
+    }
+}
+
+.admin-picker__list {
+    max-height: 240px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid $admin-line;
+    border-radius: $admin-radius;
+
+    li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 10px;
+        border-bottom: 1px solid $admin-line;
+
+        &:last-child {
+            border-bottom: 0;
+        }
+    }
+
+    small {
+        color: $admin-sub;
+        font-weight: 400;
+    }
+}
+
+.admin-picker__direct,
+.admin-picker__picked {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    input,
+    span {
+        flex: 1;
+    }
+
+    small {
+        color: $admin-sub;
+        font-weight: 400;
+    }
+}

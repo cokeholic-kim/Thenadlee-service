@@ -24,10 +24,16 @@ const ACTION_LABELS = {
     RANKING_REFRESH: '순위 다시 계산',
     RANKING_EXCLUDE: '순위에서 빼기',
     RANKING_INCLUDE: '순위에 다시 넣기',
+    ARTICLE_CREATE: '매거진 글 쓰기',
+    ARTICLE_UPDATE: '매거진 글 고치기',
+    ARTICLE_PUBLISH: '매거진 글 공개·임시 저장',
+    ARTICLE_DELETE: '매거진 글 삭제',
+    ARTICLE_FEATURE: '매거진 메인 노출',
+    ARTICLE_STATUS: '매거진 글 숨김·공개',
 };
 
 // 지운 기록이라 한눈에 봐야 하는 것
-const DANGER_ACTIONS = ['CITY_DELETE', 'SPOT_DELETE', 'POST_DELETE', 'COMMENT_DELETE'];
+const DANGER_ACTIONS = ['CITY_DELETE', 'SPOT_DELETE', 'POST_DELETE', 'COMMENT_DELETE', 'ARTICLE_DELETE'];
 
 // 이전 내용(before) 항목 이름
 const FIELD_LABELS = {
@@ -44,6 +50,10 @@ const FIELD_LABELS = {
     sortOrder: '순서',
     isPublished: '공개',
     region: '구분',
+    title: '제목',
+    summary: '요약',
+    coverImageUrl: '표지 사진',
+    cityId: '여행지 번호',
 };
 
 export const actionLabel = (action) => ACTION_LABELS[action] || action;

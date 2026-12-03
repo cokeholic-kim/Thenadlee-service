@@ -30,6 +30,7 @@ $promo-purple: linear-gradient(120deg, #4c1d95 0%, #7c4dce 100%);
         &.is-orange { background: $promo-orange; }
         &.is-navy { background: $promo-navy; }
         &.is-purple { background: $promo-purple; }
+        &.is-article { background-color: #1f2d2e; background-position: center; background-size: cover; }
 
         h2 {
             margin: 12px 0 8px;

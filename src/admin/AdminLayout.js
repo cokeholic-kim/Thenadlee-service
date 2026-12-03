@@ -13,6 +13,7 @@ const AdminTabs = ({ role }) => (
     <nav className="admin__tabs" aria-label="관리 메뉴">
         <NavLink to="/admin/cities">여행지</NavLink>
         <NavLink to="/admin/itineraries">공개 일정</NavLink>
+        <NavLink to="/admin/articles">매거진</NavLink>
         <NavLink to="/admin/reports">신고</NavLink>
         {isAdmin(role) && <NavLink to="/admin/tags">해시태그</NavLink>}
         {isAdmin(role) && <NavLink to="/admin/inquiries">고객 문의</NavLink>}

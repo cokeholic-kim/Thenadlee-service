@@ -35,6 +35,10 @@ const EditorListPage = lazy(() => import('./editor/EditorListPage'));
 const CityGuidePage = lazy(() => import('./guide/CityGuidePage'));
 const EditorProfilePage = lazy(() => import('./editor/EditorProfilePage'));
 const AdminEditorProfile = lazy(() => import('./admin/AdminEditorProfile'));
+const AdminArticles = lazy(() => import('./admin/AdminArticles'));
+const AdminArticleEdit = lazy(() => import('./admin/AdminArticleEdit'));
+const ArticleListPage = lazy(() => import('./article/ArticleListPage'));
+const ArticlePage = lazy(() => import('./article/ArticlePage'));
 
 function App() {
   usePageTracking();
@@ -73,6 +77,10 @@ function App() {
           <Route path="/editors/:id" element={<EditorProfilePage/>}/>
           <Route path="/admin/profile" element={<AdminEditorProfile/>}/>
           <Route path="/admin/inquiries" element={<AdminInquiries/>}/>
+          <Route path="/admin/articles" element={<AdminArticles/>}/>
+          <Route path="/admin/articles/:id" element={<AdminArticleEdit/>}/>
+          <Route path="/articles" element={<ArticleListPage/>}/>
+          <Route path="/articles/:id" element={<ArticlePage/>}/>
           <Route path="*" element={<NotFound/>}/>
         </Routes>
       </Suspense>

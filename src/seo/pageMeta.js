@@ -16,8 +16,17 @@ export const PAGE_META = {
     terms: seo.pages.terms,
     settle: seo.pages.settle,
     editors: seo.pages.editors,
+    articles: seo.pages.articles,
     notFound: { title: '페이지를 찾을 수 없습니다', noindex: true }
 };
+
+// 매거진 글 /articles/:id: 제목 + 요약 (요약이 없으면 여행지 이름으로)
+export const articlePageMeta = (data) => ({
+    title: `${data.article.title} - 나들이 매거진`,
+    description: data.article.summary || `${data.article.cityDisplayName || data.article.cityName} 여행 이야기와 추천 일정 - 나들이 매거진`,
+    path: `/articles/${data.article.id}`,
+    noindex: data.status !== 'PUBLISHED',
+});
 
 // 지도 페이지 도시 이름 (URL 은 영문, 화면·검색 노출은 한글)
 export const CITY_NAMES = seo.cityNames;

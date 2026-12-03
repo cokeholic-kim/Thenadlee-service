@@ -232,6 +232,28 @@ function editorPage(siteUrl, editor) {
     };
 }
 
+// 매거진 최신 공개 글 (목록 페이지 링크용, API 실패 시 없음. 글 페이지 자체는 서버가 요청마다 만듦)
+async function loadArticles(apiUrl) {
+    try {
+        return (await fetchBody(`${apiUrl}/articles`)).items;
+    } catch (error) {
+        console.warn(`[prerender] 매거진 글을 읽지 못했습니다: ${error.message}`);
+        return [];
+    }
+}
+
+function articlesListPage(siteUrl, page, articles) {
+    const base = policyPage(siteUrl, page);
+    const links = articles.map((article) => `<li><a href="/articles/${article.id}">${escapeHtml(article.title)}</a> ${escapeHtml(article.summary || '')}</li>`).join('');
+    return { ...base, body: base.body.replace('</main>', `${links ? `<ul>${links}</ul>` : ''}</main>`) };
+}
+
+// 고정 페이지 (에디터·매거진 목록은 링크를 붙임)
+function fixedPage(siteUrl, page, editors, articles) {
+    if (page.path === seo.pages.editors.path) return editorsListPage(siteUrl, page, editors);
+    return page.path === seo.pages.articles.path ? articlesListPage(siteUrl, page, articles) : policyPage(siteUrl, page);
+}
+
 function editorsListPage(siteUrl, page, editors) {
     const base = policyPage(siteUrl, page);
     const links = editors.map((editor) => `<li><a href="/editors/${editor.id}">에디터 ${escapeHtml(editor.nickName)}</a></li>`).join('');
@@ -257,9 +279,10 @@ async function main() {
     const siteUrl = resolveSiteUrl();
     const template = withCanonical(fs.readFileSync(path.join(BUILD_DIR, 'index.html'), 'utf8'));
     const cities = await loadCities((process.env.PRERENDER_API_URL || `${siteUrl}/back`).replace(/\/+$/, ''));
-    const editors = await loadEditors((process.env.PRERENDER_API_URL || `${siteUrl}/back`).replace(/\/+$/, ''));
+    const apiUrl = (process.env.PRERENDER_API_URL || `${siteUrl}/back`).replace(/\/+$/, '');
+    const [editors, articles] = [await loadEditors(apiUrl), await loadArticles(apiUrl)];
     const categoryPages = cities.flatMap((city) => categoryGroups(city).map((group) => categoryPage(siteUrl, city, group)));
-    const fixedPages = Object.values(seo.pages).map((page) => (page.path === seo.pages.editors.path ? editorsListPage(siteUrl, page, editors) : policyPage(siteUrl, page)));
+    const fixedPages = Object.values(seo.pages).map((page) => fixedPage(siteUrl, page, editors, articles));
     const guidePages = cities.flatMap((city) => guideMonths(city).map((info) => guidePage(siteUrl, city, info)));
     const pages = [homePage(siteUrl, cities), ...cities.map((city) => cityPage(siteUrl, city)), ...categoryPages, ...guidePages, ...fixedPages, ...editors.map((editor) => editorPage(siteUrl, editor))];
     pages.forEach((page) => {
