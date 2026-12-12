@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const seo = require('../src/seo/seo.json');
 const { BUILD_DIR, resolveSiteUrl } = require('./site-url');
+const structured = require('./structured-data');
 
 const OUT_DIR = path.join(BUILD_DIR, 'prerender');
 const API_TIMEOUT_MS = 10000;
@@ -63,9 +64,14 @@ function applyHead(template, page) {
         ['property', 'og:url', page.url], ['name', 'twitter:title', page.title], ['name', 'twitter:description', page.description]];
     if (page.image) metas.push(['property', 'og:image', page.image], ['name', 'twitter:image', page.image]);
     html = metas.reduce((current, [attribute, key, value]) => setMeta(current, attribute, key, value), html);
-    const jsonLd = page.jsonLd ? `<script type="application/ld+json">${JSON.stringify(page.jsonLd).replace(/</g, '\\u003c')}</script>` : '';
+    const jsonLd = [].concat(page.jsonLd || []).map((data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`).join('');
     return html.replace('</head>', `${PRERENDER_STYLE}${jsonLd}</head>`).replace('<div id="root"></div>', `<div id="root">${page.body}</div>`);
 }
+
+const cityLabel = (city) => seo.cityNames[city.name] || city.displayName || city.name;
+
+// 탐색 경로의 여행지 단계 (홈 › 제주 여행 일정 만들기)
+const cityCrumb = (siteUrl, city) => ({ name: seo.cityTitle.replaceAll('{city}', cityLabel(city)), url: `${siteUrl}/map/${encodeURIComponent(city.name)}` });
 
 // 월별 여행 가이드: 그달 정보가 있는 달만 (서버 사이트맵과 같은 기준)
 const guideMonths = (city) => (city.months || []).filter((info) => String(info.description || '').trim());
@@ -109,7 +115,7 @@ const temperatureChange = (months, month) => {
 };
 
 function guidePage(siteUrl, city, info) {
-    const cityName = seo.cityNames[city.name] || city.displayName || city.name;
+    const cityName = cityLabel(city);
     const url = `${siteUrl}/guide/${encodeURIComponent(city.name)}/${info.month}`;
     const months = guideMonths(city).map((item) => `<a href="/guide/${encodeURIComponent(city.name)}/${item.month}">${item.month}월</a>`).join(' ');
     const spots = seasonalSpots(city.spots, info.month, GUIDE_SPOT_COUNT)
@@ -119,15 +125,27 @@ function guidePage(siteUrl, city, info) {
     return {
         file: `guide/${city.name}/${info.month}.html`, url, title: `${fillGuide(seo.guideTitle, cityName, info)} | ${seo.siteName}`,
         description: fillGuide(seo.guideDescription, cityName, info), image: absolute(siteUrl, city.titleImageUrl),
-        jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: `${cityName} ${info.month}월 여행`, url, about: { '@type': 'TouristDestination', name: cityName } },
+        jsonLd: guideJsonLd(siteUrl, city, info, url),
         body: `<main class="prerender"><h1>${escapeHtml(cityName)} ${info.month}월 여행</h1><p>${months}</p><h2>${info.month}월 날씨·옷차림·축제</h2><p>${lines}</p>`
             + (spots ? `<h2>${info.month}월에 가 볼 만한 ${escapeHtml(cityName)} 장소</h2><ul>${spots}</ul>` : '')
             + `<p><a href="/map/${encodeURIComponent(city.name)}">${escapeHtml(cityName)} ${info.month}월 일정 만들기</a></p></main>`,
     };
 }
 
+function guideJsonLd(siteUrl, city, info, url) {
+    const cityName = cityLabel(city);
+    const headline = `${cityName} ${info.month}월 여행 가이드`;
+    const image = absolute(siteUrl, city.titleImageUrl);
+    const article = {
+        '@context': structured.CONTEXT, '@type': 'Article', headline, url, mainEntityOfPage: url, inLanguage: 'ko-KR',
+        description: fillGuide(seo.guideDescription, cityName, info), ...(image ? { image } : {}),
+        about: { '@type': 'TouristDestination', name: cityName }, author: structured.organization(siteUrl), publisher: structured.organization(siteUrl),
+    };
+    return [article, structured.breadcrumb(siteUrl, [cityCrumb(siteUrl, city), { name: headline, url }])];
+}
+
 function cityPage(siteUrl, city) {
-    const cityName = seo.cityNames[city.name] || city.displayName || city.name;
+    const cityName = cityLabel(city);
     const title = seo.cityTitle.replaceAll('{city}', cityName);
     const url = `${siteUrl}/map/${encodeURIComponent(city.name)}`;
     const spots = city.spots.map((spot) => `<li><strong>${escapeHtml(spot.spotName)}</strong> ${escapeHtml(summary(spot.description, SPOT_SUMMARY_LENGTH))}</li>`).join('');
@@ -138,7 +156,7 @@ function cityPage(siteUrl, city) {
     return {
         file: `map/${city.name}.html`, url, title: `${title} | ${seo.siteName}`, image: absolute(siteUrl, city.titleImageUrl),
         description: seo.cityDescription.replaceAll('{city}', cityName),
-        jsonLd: cityJsonLd(city, url, absolute(siteUrl, city.titleImageUrl)),
+        jsonLd: [cityJsonLd(city, url, absolute(siteUrl, city.titleImageUrl)), structured.breadcrumb(siteUrl, [cityCrumb(siteUrl, city)])],
         body: `<main class="prerender"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(city.description)}</p>`
             + (spots ? `<h2>${escapeHtml(cityName)} 추천 여행지</h2><ul>${spots}</ul>` : '')
             + (categories ? `<h2>${escapeHtml(cityName)} 테마별 추천</h2><ul>${categories}</ul>` : '')
@@ -170,13 +188,18 @@ function fillCategory(text, cityName, name, count) {
 }
 
 function categoryPage(siteUrl, city, { slug, name, query, spots }) {
-    const cityName = seo.cityNames[city.name] || city.displayName || city.name;
+    const cityName = cityLabel(city);
     const title = fillCategory(seo.categoryTitle, cityName, name, spots.length);
     const items = spots.map((spot) => `<li><strong>${escapeHtml(spot.spotName)}</strong> ${escapeHtml(summary(spot.description, DETAIL_SUMMARY_LENGTH))}</li>`).join('');
     const mapLink = `/map/${encodeURIComponent(city.name)}?${query}`;
+    const url = `${siteUrl}/spots/${encodeURIComponent(city.name)}/${encodeURIComponent(slug)}`;
     return {
-        file: `spots/${city.name}/${slug}.html`, url: `${siteUrl}/spots/${encodeURIComponent(city.name)}/${encodeURIComponent(slug)}`, title: `${title} | ${seo.siteName}`,
+        file: `spots/${city.name}/${slug}.html`, url, title: `${title} | ${seo.siteName}`,
         description: fillCategory(seo.categoryDescription, cityName, name, spots.length), image: absolute(siteUrl, spots.find((spot) => spot.imageUrl)?.imageUrl),
+        jsonLd: [
+            structured.attractionList(title, url, spots, (text) => summary(text, DETAIL_SUMMARY_LENGTH), (image) => absolute(siteUrl, image)),
+            structured.breadcrumb(siteUrl, [cityCrumb(siteUrl, city), { name: title, url }]),
+        ],
         body: `<main class="prerender"><h1>${escapeHtml(title)}</h1><ul>${items}</ul><p><a href="${mapLink}">지도에 담아 일정 만들기</a> · `
             + `<a href="/map/${encodeURIComponent(city.name)}">${escapeHtml(seo.cityTitle.replaceAll('{city}', cityName))}</a></p></main>`,
     };
@@ -195,11 +218,12 @@ function cityJsonLd(city, url, image) {
 
 function homePage(siteUrl, cities) {
     const links = cities.map((city) => {
-        const cityName = seo.cityNames[city.name] || city.displayName || city.name;
+        const cityName = cityLabel(city);
         return `<li><a href="/map/${encodeURIComponent(city.name)}">${escapeHtml(seo.cityTitle.replaceAll('{city}', cityName))}</a> ${escapeHtml(city.displayName || '')}</li>`;
     }).join('');
     return {
         file: 'index.html', url: `${siteUrl}/`, title: seo.defaultTitle, description: seo.defaultDescription,
+        jsonLd: { '@context': structured.CONTEXT, ...structured.organization(siteUrl) },
         body: `<main class="prerender"><h1>${escapeHtml(seo.defaultTitle)}</h1><p>${escapeHtml(seo.defaultDescription)}</p><h2>여행지</h2><ul>${links}</ul></main>`,
     };
 }
@@ -226,7 +250,10 @@ function editorPage(siteUrl, editor) {
     const url = `${siteUrl}/editors/${editor.id}`;
     return {
         file: `editors/${editor.id}.html`, url, title: `에디터 ${editor.nickName} | ${seo.siteName}`, description: editorDescription(editor),
-        jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', url, mainEntity: { '@type': 'Person', name: editor.nickName } },
+        jsonLd: [
+            { '@context': structured.CONTEXT, '@type': 'ProfilePage', url, mainEntity: { '@type': 'Person', name: editor.nickName } },
+            structured.breadcrumb(siteUrl, [{ name: seo.pages.editors.title, url: `${siteUrl}${seo.pages.editors.path}` }, { name: `에디터 ${editor.nickName}`, url }]),
+        ],
         body: `<main class="prerender"><h1>에디터 ${escapeHtml(editor.nickName)}</h1><p>${escapeHtml(editor.intro || '')}</p>`
             + `${spots ? `<h2>소개한 장소</h2><ul>${spots}</ul>` : ''}${plans ? `<h2>공개 일정</h2><ul>${plans}</ul>` : ''}</main>`,
     };
@@ -245,7 +272,8 @@ async function loadArticles(apiUrl) {
 function articlesListPage(siteUrl, page, articles) {
     const base = policyPage(siteUrl, page);
     const links = articles.map((article) => `<li><a href="/articles/${article.id}">${escapeHtml(article.title)}</a> ${escapeHtml(article.summary || '')}</li>`).join('');
-    return { ...base, body: base.body.replace('</main>', `${links ? `<ul>${links}</ul>` : ''}</main>`) };
+    const items = articles.map((article) => ({ name: article.title, url: `${siteUrl}/articles/${article.id}` }));
+    return { ...base, jsonLd: [...structured.linkList(page.title, base.url, items), ...base.jsonLd], body: base.body.replace('</main>', `${links ? `<ul>${links}</ul>` : ''}</main>`) };
 }
 
 // 고정 페이지 (에디터·매거진 목록은 링크를 붙임)
@@ -257,12 +285,15 @@ function fixedPage(siteUrl, page, editors, articles) {
 function editorsListPage(siteUrl, page, editors) {
     const base = policyPage(siteUrl, page);
     const links = editors.map((editor) => `<li><a href="/editors/${editor.id}">에디터 ${escapeHtml(editor.nickName)}</a></li>`).join('');
-    return { ...base, body: base.body.replace('</main>', `${links ? `<ul>${links}</ul>` : ''}</main>`) };
+    const items = editors.map((editor) => ({ name: `에디터 ${editor.nickName}`, url: `${siteUrl}/editors/${editor.id}` }));
+    return { ...base, jsonLd: [...structured.linkList(page.title, base.url, items), ...base.jsonLd], body: base.body.replace('</main>', `${links ? `<ul>${links}</ul>` : ''}</main>`) };
 }
 
 function policyPage(siteUrl, page) {
+    const url = `${siteUrl}${page.path}`;
     return {
-        file: `${page.path.slice(1)}.html`, url: `${siteUrl}${page.path}`, title: `${page.title} | ${seo.siteName}`, description: page.description,
+        file: `${page.path.slice(1)}.html`, url, title: `${page.title} | ${seo.siteName}`, description: page.description,
+        jsonLd: [structured.breadcrumb(siteUrl, [{ name: page.title, url }])],
         body: `<main class="prerender"><h1>${escapeHtml(page.title)}</h1><p>${escapeHtml(page.description)}</p></main>`,
     };
 }
