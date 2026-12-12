@@ -9,6 +9,7 @@ import { clearMapDraft } from './mapDraft';
 import { lookupPlanSpots } from '../api/communityApi';
 import { trackEvent } from '../analytics/analytics';
 import { isExternalPlace } from '../community/externalPlace';
+import { staysFromResponse } from './dayEnds';
 
 // 저장된 머무는 시간 → { 장소 번호: 분 } (비어 있는 장소는 화면 기본값)
 const stayMinutesOf = (days) => Object.fromEntries(days.flatMap((day) => day.items)
@@ -26,6 +27,8 @@ const toItineraryInfo = (detail) => ({
     travelMode: detail.travelMode,
     dayStartTimes: detail.days.map((day) => day.startTime || null),
     stayMinutes: stayMinutesOf(detail.days),
+    // 숙소는 작성자·모임 멤버에게만 응답에 있음 (그 외 빈 목록)
+    stays: staysFromResponse(detail.stays, detail.days.length),
 });
 
 // 새 일정으로 초기화 (기간·이동수단 기본값, 1일차만)

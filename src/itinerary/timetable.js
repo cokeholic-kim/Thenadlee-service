@@ -47,21 +47,27 @@ const travelOf = (leg, from, to, travelMode) => {
 
 export const travelModeLabel = (mode) => findTravelMode(mode)?.label || '';
 
+const travelTo = (legs, points, index, travelMode) => travelOf(legs[index - 1], points[index - 1], points[index], travelMode);
+
 /**
+ * 숙소(startPoint·endPoint)가 있으면 출발 시각은 숙소에서 나서는 시각, 마지막 장소 뒤 숙소까지 이동 시간을 더한 시각이 끝 시각
  * @param spots 그날 장소 순서대로 ({id, lat, lon})
- * @param options { startTime "HH:MM", stayOf(spot) → 분, legs (장소 i → i+1, 개수가 안 맞으면 모두 어림), travelMode }
- * @returns {{ rows: [{ id, arrive, leave, stay, travel }], end }} arrive·leave·end 는 formatClock 결과
+ * @param options { startTime "HH:MM", stayOf(spot) → 분, legs (지점 i → i+1, 숙소 포함. 개수가 안 맞으면 모두 어림), travelMode, startPoint, endPoint }
+ * @returns {{ rows: [{ id, arrive, leave, stay, travel }], end, endTravel }} arrive·leave·end 는 formatClock 결과, endTravel 은 끝 숙소까지 이동
  */
-export const buildTimetable = (spots, { startTime, stayOf, legs = [], travelMode }) => {
-    const usableLegs = legs.length === spots.length - 1 ? legs : [];
+export const buildTimetable = (spots, { startTime, stayOf, legs = [], travelMode, startPoint = null, endPoint = null }) => {
+    const points = [startPoint, ...spots, endPoint].filter(Boolean);
+    const usableLegs = legs.length === points.length - 1 ? legs : [];
+    const offset = startPoint ? 1 : 0;
     let clock = toMinutes(startTime);
     const rows = spots.map((spot, index) => {
-        const travel = index === 0 ? null : travelOf(usableLegs[index - 1], spots[index - 1], spot, travelMode);
+        const travel = index + offset === 0 ? null : travelTo(usableLegs, points, index + offset, travelMode);
         clock += travel?.minutes || 0;
         const arrive = clock;
         const stay = stayOf(spot);
         clock += stay;
         return { id: spot.id, arrive: formatClock(arrive), leave: formatClock(clock), stay, travel, arriveMinutes: arrive, leaveMinutes: clock };
     });
-    return { rows, end: formatClock(clock) };
+    const endTravel = endPoint && spots.length > 0 ? travelTo(usableLegs, points, points.length - 1, travelMode) : null;
+    return { rows, end: formatClock(clock + (endTravel?.minutes || 0)), endTravel };
 };

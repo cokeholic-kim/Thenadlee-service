@@ -27,7 +27,7 @@ const labelContent = (text) => {
 };
 
 // 종류 색이 있으면 색·번호 핀, 없으면 카카오 기본 핀
-const markerImage = (marker) => (marker.color ? new window.kakao.maps.MarkerImage(pinIconUrl(marker.color, marker.badge),
+const markerImage = (marker) => (marker.color ? new window.kakao.maps.MarkerImage(pinIconUrl(marker.color, marker.badge, marker.glyph),
     new window.kakao.maps.Size(PIN_WIDTH, PIN_HEIGHT), { offset: new window.kakao.maps.Point(PIN_WIDTH / 2, PIN_HEIGHT) }) : undefined);
 
 const drawMarkers = (map, markers) => markers.flatMap((marker) => {

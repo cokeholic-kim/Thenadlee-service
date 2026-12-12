@@ -1,0 +1,168 @@
+// 숙소 칸 (지도 화면 왼쪽 패널, 여행 기간 아래)
+.stay-section {
+    width: calc(100% - 20px);
+    margin: 16px 10px 0;
+    padding: 12px;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background-color: var(--color-surface);
+    font-size: 14px;
+    text-align: left;
+
+    button {
+        font: inherit;
+        cursor: pointer;
+    }
+}
+
+.stay-section__title {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.stay-section__row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    > button {
+        flex: none;
+        height: 30px;
+        padding: 0 10px;
+        border: 1px solid var(--color-line);
+        border-radius: 8px;
+        background-color: #fff;
+        color: var(--color-text);
+    }
+}
+
+.stay-section__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &.is-empty {
+        color: var(--color-sub);
+    }
+}
+
+.stay-section__night {
+    flex: none;
+    min-width: 92px;
+    color: var(--color-sub);
+    font-size: 13px;
+}
+
+.stay-section .stay-section__clear {
+    width: 30px;
+    padding: 0;
+    color: var(--color-sub);
+    font-size: 18px;
+    line-height: 1;
+}
+
+.stay-section__nights {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.stay-section__hint {
+    margin: 8px 0 0;
+    color: var(--color-sub);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.stay-section .stay-section__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-primary-strong);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.stay-section__private {
+    white-space: nowrap;
+}
+
+// 숙소 이름 찾기
+.stay-search {
+    margin-top: 8px;
+}
+
+.stay-search__form {
+    display: flex;
+    gap: 6px;
+
+    input {
+        flex: 1;
+        min-width: 0;
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid var(--color-line);
+        border-radius: 8px;
+        font: inherit;
+    }
+
+    button {
+        flex: none;
+        height: 36px;
+        padding: 0 12px;
+        border: 1px solid var(--color-line);
+        border-radius: 8px;
+        background-color: #fff;
+        color: var(--color-text);
+    }
+
+    .is-primary {
+        border-color: var(--color-primary);
+        background-color: var(--color-primary);
+        color: #fff;
+        font-weight: 600;
+    }
+}
+
+.stay-search__results {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+
+    button {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        padding: 8px 6px;
+        border: 0;
+        border-bottom: 1px solid var(--color-line);
+        background: none;
+        text-align: left;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--color-primary-soft);
+        }
+    }
+}
+
+.stay-search__name {
+    font-weight: 600;
+}
+
+.stay-search__address {
+    color: var(--color-sub);
+    font-size: 12px;
+}
+
+.stay-search__message {
+    margin: 8px 0 0;
+    color: var(--color-sub);
+    font-size: 13px;
+}

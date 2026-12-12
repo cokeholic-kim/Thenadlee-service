@@ -20,10 +20,13 @@ import { providerFor } from "../map/mapProvider";
 import "./CreateSchedule.scss";
 import { trackEvent } from "../analytics/analytics";
 import { categoryColor } from "../community/spotCategories";
+import { routePoints } from "../itinerary/dayEnds";
+import { PIN_GLYPHS, STAY_PIN_COLOR } from "../map/markerIcon";
+import useActiveDayEnds from "./useActiveDayEnds";
 
 const MAP_STYLE = { width: '100%', height: '100vh' };
 
-// 현재 일차에 담은 장소 사이의 실제 이동 경로 (이동수단은 사용자가 선택, 일정과 함께 저장)
+// 현재 일차의 실제 이동 경로: 숙소가 있으면 숙소 → 장소들 → 숙소 (이동수단은 사용자가 선택, 일정과 함께 저장)
 const useDayRoute = (places, provider) => {
   const { travelMode, startDate } = useSelector(state => state.itinerary);
   const activeDay = useSelector(state => state.add.activeDay);
@@ -57,10 +60,20 @@ const usePlacePopupProps = (provider, cityName, onLocate) => {
   return { popup: popup && { position: popup.position, content }, onPointClick, onPlaceClick, focus: popup?.pan ? popup.position : undefined };
 };
 
-const MapArea = ({ provider, center, places, route, highlight, onLocate, areaRef, cityName, monthList, toolbar, panel, onPanel }) => {
+// 숙소 핀: 시작·끝 숙소가 같은 곳이면 하나만
+const stayMarkers = (ends) => [ends.start, ends.end].filter(Boolean)
+  .filter((point, index, list) => list.findIndex((other) => other.lat === point.lat && other.lon === point.lon) === index)
+  .map((point) => ({ lat: point.lat, lng: point.lon, label: point.spotName, color: STAY_PIN_COLOR, glyph: PIN_GLYPHS.STAY }));
+
+const useMarkers = (places, ends) => useMemo(() => [
+  ...places.map((spot, index) => ({ lat: spot.lat, lng: spot.lon, label: spot.spotName, color: categoryColor(spot.category), badge: index + 1 })),
+  ...stayMarkers(ends),
+], [places, ends]);
+
+const MapArea = ({ provider, center, places, points, ends, route, highlight, onLocate, areaRef, cityName, monthList, toolbar, panel, onPanel }) => {
   const dispatch = useDispatch();
   const popupProps = usePlacePopupProps(provider, cityName, onLocate);
-  const markers = useMemo(() => places.map((spot, index) => ({ lat: spot.lat, lng: spot.lon, label: spot.spotName, color: categoryColor(spot.category), badge: index + 1 })), [places]);
+  const markers = useMarkers(places, ends);
   const { travelMode, legs, loading } = route;
   const lines = useMemo(() => legsToLines(legs), [legs]);
   return (
@@ -73,7 +86,7 @@ const MapArea = ({ provider, center, places, route, highlight, onLocate, areaRef
         <MapView provider={provider} center={center} markers={markers} lines={lines} fitTo={markers} highlight={highlight}
           className="map-container" style={MAP_STYLE} {...popupProps}/>
         <RoutePanel travelMode={travelMode} onChangeMode={(mode) => dispatch(setTravelMode(mode))}
-          legs={legs} places={places} loading={loading}/>
+          legs={legs} places={points} loading={loading}/>
       </div>
       <MonthDesc monthList={monthList} cityName={cityName} className="is-desktop-only"/>
       <MobilePanelTabs panel={panel} onChange={onPanel}/>
@@ -99,12 +112,14 @@ const ScheduleMap = ({ place, marker, month, provider, toolbar }) => {
   const areaRef = useRef(null);
   const { highlight, locate } = useSpotHighlight(areaRef);
   const { panel, show } = useMobilePanel();
+  const ends = useActiveDayEnds();
+  const points = useMemo(() => routePoints(places, ends), [places, ends]);
   // 경로(구간 이동 시간)는 지도와 시간표(선택목록)가 함께 씀
-  const route = useDayRoute(places, provider);
+  const route = useDayRoute(points, provider);
   return (
     <>
       <LeftControlbar place={place} monthList={month} mobileHidden={panel !== MAP_PANELS.PLAN} route={route}/>
-      <MapArea provider={provider} center={center} places={places} route={route} highlight={highlight} onLocate={locate} areaRef={areaRef}
+      <MapArea provider={provider} center={center} places={places} points={points} ends={ends} route={route} highlight={highlight} onLocate={locate} areaRef={areaRef}
         cityName={place.name} monthList={month} toolbar={toolbar} panel={panel} onPanel={show}/>
       <RightControlbar marker={marker} place={place} onLocate={locate} highlightId={highlight?.id} mobileHidden={panel !== MAP_PANELS.SPOTS}/>
     </>

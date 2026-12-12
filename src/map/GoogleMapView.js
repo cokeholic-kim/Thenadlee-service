@@ -31,7 +31,7 @@ const COLOR_PIN_LABEL_OFFSET = 0;
 
 // 종류 색이 있으면 색·번호 핀
 const pinIcon = (marker) => ({
-    url: pinIconUrl(marker.color, marker.badge),
+    url: pinIconUrl(marker.color, marker.badge, marker.glyph),
     scaledSize: new window.google.maps.Size(PIN_WIDTH, PIN_HEIGHT),
     anchor: new window.google.maps.Point(PIN_WIDTH / 2, PIN_HEIGHT),
 });

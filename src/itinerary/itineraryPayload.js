@@ -1,4 +1,5 @@
 import { CITY_NAMES } from '../seo/pageMeta';
+import { staysPayload } from './dayEnds';
 
 export const VISIBILITY_OPTIONS = [
     { value: 'PRIVATE', label: '나만 보기' },
@@ -23,6 +24,8 @@ export const buildItineraryPayload = ({ cityName, days, itinerary, form }) => ({
         startTime: itinerary.dayStartTimes?.[index] || '',
         items: spots.map((spot) => ({ spotId: spot.id, stayMinutes: itinerary.stayMinutes?.[spot.id] ?? null })),
     })),
+    // 숙소: 남의 일정을 가져가 저장할 때는 보내지 않음 (남의 숙소 위치를 복사하지 않음)
+    stays: itinerary.id && !itinerary.isOwner ? [] : staysPayload(itinerary.stays, days.length),
     // 남의 공개 일정을 불러와 새로 저장하면 원본 기록 ("○명이 이 일정으로 시작했어요")
     ...(itinerary.id && !itinerary.isOwner ? { sourceItineraryId: itinerary.id } : {}),
 });

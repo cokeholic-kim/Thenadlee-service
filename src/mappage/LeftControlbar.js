@@ -20,6 +20,9 @@ import { MAP_PANELS, requestMapPanel } from './mapPanelEvents';
 import { toast } from '../ui/feedback';
 import styled, { createGlobalStyle } from 'styled-components';
 import { trackEvent } from '../analytics/analytics';
+import StaySection from './StaySection';
+import useActiveDayEnds from './useActiveDayEnds';
+import { providerFor } from '../map/mapProvider';
 
 const GlobalStyle = createGlobalStyle`
   *{
@@ -108,7 +111,8 @@ const CityHeading = ({ place }) => {
 const LeftControlbar = ({ place, monthList, mobileHidden, route }) => {
     const dispatch = useDispatch() ;
     const places = useSelector(state=>state.add)
-    const timetable = useDayTimetable(places.left, route)
+    const ends = useActiveDayEnds()
+    const timetable = useDayTimetable(places.left, route, ends)
     const { startDate, endDate } = useSelector(state=>state.itinerary)
     // 여행 기간을 고르면 일차 수가 함께 바뀜
     const onChangeDates = (start,end) => { if(start && end) dispatch(changeTripDates(start, end)) }
@@ -119,13 +123,14 @@ const LeftControlbar = ({ place, monthList, mobileHidden, route }) => {
                 <MonthDesc monthList={monthList} cityName={place.name} className="is-mobile-only"/>
                 <div className='planeticketing'><MapPartnerLink/></div>
                 <Calendar className="calendar" startDate={startDate} endDate={endDate} onChangeDates={onChangeDates}/>
+                <StaySection provider={providerFor(place.region)} center={{ lat: place.lat, lng: place.lon }}/>
                 <div className='selectList'><p>선택목록</p></div>
                 <DayTabsSection/>
                 <div className="left_bottom_ul">
                     {startDate && endDate && <p name='start' className="trip-term">{startDate} ~ {endDate}</p>}
-                    <DayStartTime hasSpots={places.left.length > 0}/>
+                    <DayStartTime hasSpots={places.left.length > 0} startPoint={ends.start}/>
                     <PlanList spots={places.left} timetable={timetable}/>
-                    <DayEndTime timetable={timetable}/>
+                    <DayEndTime timetable={timetable} endPoint={ends.end}/>
                     <DayHints cityName={place.name} activeDay={places.activeDay} spots={places.left}/>
                     <div className="center2"><OptimizeRouteButton activeDay={places.activeDay} spots={places.left}/><ClearDayButton activeDay={places.activeDay} spots={places.left}/></div>
                 </div>

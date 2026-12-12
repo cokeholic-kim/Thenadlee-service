@@ -428,3 +428,25 @@
         color: var(--color-secondary-strong);
     }
 }
+
+// 숙소에서 출발·숙소 도착 줄 (숙소 이름을 누르면 숙소 칸으로)
+.LeftControlbar .day-stay-name {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.LeftControlbar .day-end-time.is-stay {
+    text-align: left;
+
+    p {
+        margin: 0;
+        text-align: right;
+    }
+}
