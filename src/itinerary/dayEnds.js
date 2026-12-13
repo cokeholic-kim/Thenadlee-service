@@ -6,7 +6,8 @@ import { serverProvider } from '../community/externalPlace';
 
 export const nightCount = (dayCount) => Math.max(0, dayCount - 1);
 
-const sameStay = (a, b) => Boolean(a && b) && a.name === b.name && Number(a.lat) === Number(b.lat) && Number(a.lon) === Number(b.lon);
+/** 같은 숙소인지 (이름·좌표) */
+export const sameStay = (a, b) => Boolean(a && b) && a.name === b.name && Number(a.lat) === Number(b.lat) && Number(a.lon) === Number(b.lon);
 
 /** 밤 수에 맞춘 숙소 목록 (모자라면 null 로 채움) */
 export const normalizeStays = (stays = [], nights) => Array.from({ length: nights }, (_, index) => stays[index] || null);

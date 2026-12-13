@@ -9,6 +9,7 @@ import { loginPathHere } from '../session/loginPath';
 import { requestSpotForm } from '../mappage/mapPanelEvents';
 import { placeDirectionsUrl, placeLinkLabel, placeMapUrl, serverProvider } from './externalPlace';
 import useSameSpot from './useSameSpot';
+import StayFromPopup from '../mappage/StayFromPopup';
 import './PlacePopup.scss';
 
 const isInPlan = (days, spotId) => days.some((spots) => spots.some((item) => item.id === spotId));
@@ -144,6 +145,7 @@ const PlacePopup = ({ place, nearby = [], cityName, onSelect, onClose, onLocate 
             </div>
             <NearbyChips nearby={nearby} onSelect={onSelect} />
             <PopupActions place={place} cityName={cityName} onClose={onClose} onLocate={onLocate} />
+            <StayFromPopup place={place} onClose={onClose} />
         </div>
     );
 };

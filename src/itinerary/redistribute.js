@@ -1,8 +1,10 @@
 import { straightDistance } from '../route/geoDistance';
 import { optimizeSpotOrder } from './routeOrder';
+import { dayEnds, hasAnyStay, nightCount, routePoints, tripStay } from './dayEnds';
 
 // 일차 사이 장소 재배분: 담은 장소 전체를 가까운 것끼리 일차 수만큼 묶고(일차별 장소 수는 고르게), 일차 안은 가까운 순서로
 //   직선거리 기준이라 길찾기 API 를 부르지 않음. 묶음은 지도 중심 둘레를 도는 방향 순서로 1일차부터 배치
+//   숙소가 있으면 일차 안 순서는 그날 숙소에서 출발·숙소로 돌아오는 기준, 밤마다 숙소가 다르면 그날 앞뒤 숙소 근처로 모음
 const MAX_ROUNDS = 12;
 // 일차 안 이동 거리 합이 이만큼 줄지 않으면 바꾸지 않음
 const MIN_SAVING_RATIO = 0.05;
@@ -38,27 +40,68 @@ const assign = (points, centers) => {
     return groupOf;
 };
 
+const membersOf = (items, groupOf, j) => items.filter((_, i) => groupOf[i] === j);
+
+// 묶음마다 중심을 다시 구함 (빈 묶음은 그대로)
+const recenter = (points, groupOf, centers) => centers.map((c, j) => {
+    const members = membersOf(points, groupOf, j);
+    return members.length ? centroid(members) : c;
+});
+
+const sameGroups = (a, b) => a.every((g, i) => g === b[i]);
+
 const clusterPoints = (points, count) => {
     let centers = initialCenters(points, count);
     let groupOf = assign(points, centers);
     for (let round = 0; round < MAX_ROUNDS; round += 1) {
-        centers = centers.map((c, j) => { const members = points.filter((_, i) => groupOf[i] === j); return members.length ? centroid(members) : c; });
+        centers = recenter(points, groupOf, centers);
         const next = assign(points, centers);
-        if (next.every((g, i) => g === groupOf[i])) break;
+        const same = sameGroups(next, groupOf);
         groupOf = next;
+        if (same) break;
     }
     return { groupOf, centers };
 };
 
-// 일차 안 순서: 전체 중심(숙소 근처로 봄)에 가장 가까운 장소에서 출발해 가까운 순서로
-const orderDay = (spots, center) => {
+// 일차 안 순서: 시작 숙소가 있으면 숙소에서, 없으면 전체 중심에 가장 가까운 장소에서 출발해 가까운 순서로 (끝 숙소가 있으면 돌아오는 거리 포함)
+const orderDay = (spots, center, ends) => {
     if (spots.length < 2) return spots;
+    if (ends.start) return optimizeSpotOrder(spots, ends).spots;
     const start = spots.reduce((best, s) => (straightDistance(toPoint(s), center) < straightDistance(toPoint(best), center) ? s : best), spots[0]);
-    return optimizeSpotOrder([start, ...spots.filter((s) => s !== start)]).spots;
+    return optimizeSpotOrder([start, ...spots.filter((s) => s !== start)], ends).spots;
 };
 
-const dayLength = (spots) => spots.slice(1).reduce((sum, s, i) => sum + straightDistance(toPoint(spots[i]), toPoint(s)), 0);
-const totalLength = (days) => days.reduce((sum, spots) => sum + dayLength(spots), 0);
+const dayLength = (points) => points.slice(1).reduce((sum, s, i) => sum + straightDistance(toPoint(points[i]), toPoint(s)), 0);
+// 숙소 구간까지 포함한 일차 안 이동 거리 합
+const totalLength = (days, stays) => days.reduce((sum, spots, index) => sum + dayLength(routePoints(spots, dayEnds(stays, index, days.length))), 0);
+
+// 밤마다 숙소가 다를 때 일차별 기준점: 그날 시작·끝 숙소의 가운데 (숙소가 없거나 1곳뿐이면 null → 보통 묶기)
+const dayAnchor = (stays, index, dayCount) => {
+    const { start, end } = dayEnds(stays, index, dayCount);
+    const points = [start, end].filter(Boolean).map(toPoint);
+    return points.length > 0 ? centroid(points) : null;
+};
+
+const stayAnchors = (stays, dayCount) => {
+    const nights = nightCount(dayCount);
+    if (!hasAnyStay(stays, nights) || tripStay(stays, nights)) return null;
+    const anchors = Array.from({ length: dayCount }, (_, index) => dayAnchor(stays, index, dayCount));
+    return anchors.every(Boolean) ? anchors : null;
+};
+
+// 일차 순서대로의 장소 묶음
+const groupDays = (spots, stays, dayCount) => {
+    const points = spots.map(toPoint);
+    const anchors = stayAnchors(stays, dayCount);
+    if (anchors) {
+        const groupOf = assign(points, anchors);
+        return anchors.map((_, j) => membersOf(spots, groupOf, j));
+    }
+    const center = centroid(points);
+    const { groupOf, centers } = clusterPoints(points, dayCount);
+    const angle = (c) => Math.atan2(c.lat - center.lat, c.lng - center.lng);
+    return centers.map((c, j) => ({ j, a: angle(c) })).sort((x, y) => x.a - y.a).map(({ j }) => membersOf(spots, groupOf, j));
+};
 
 /** 재배분할 수 있는지: 2일 이상, 장소가 일차 수보다 많고 모두 좌표가 있을 때 */
 export const canRedistribute = (days) => {
@@ -68,19 +111,17 @@ export const canRedistribute = (days) => {
 
 /**
  * @param days 일차별 장소 목록
+ * @param stays 일차 밤별 숙소 (dayEnds.js 형식, 없으면 [])
  * @returns {{ days, beforeMeters, afterMeters, changed }}
  */
-export const redistributeDays = (days) => {
+export const redistributeDays = (days, stays = []) => {
     if (!canRedistribute(days)) return { days, beforeMeters: 0, afterMeters: 0, changed: false };
     const spots = days.flat();
-    const points = spots.map(toPoint);
-    const center = centroid(points);
-    const { groupOf, centers } = clusterPoints(points, days.length);
-    const angle = (c) => Math.atan2(c.lat - center.lat, c.lng - center.lng);
-    const dayOrder = centers.map((c, j) => ({ j, a: angle(c) })).sort((x, y) => x.a - y.a).map(({ j }) => j);
-    const next = dayOrder.map((j) => orderDay(spots.filter((_, i) => groupOf[i] === j), center));
-    const beforeMeters = totalLength(days);
-    const afterMeters = totalLength(next);
+    const center = centroid(spots.map(toPoint));
+    const next = groupDays(spots, stays, days.length)
+        .map((group, index) => orderDay(group, center, dayEnds(stays, index, days.length)));
+    const beforeMeters = totalLength(days, stays);
+    const afterMeters = totalLength(next, stays);
     const changed = beforeMeters - afterMeters > beforeMeters * MIN_SAVING_RATIO;
     return { days: changed ? next : days, beforeMeters, afterMeters, changed };
 };

@@ -226,3 +226,21 @@ $popup-tail: 10px;
     color: var(--color-sub);
     cursor: default;
 }
+
+// 숙박 업소일 때만: 숙소로 정하기 (지금 보는 일차 밤 / 여행 전체)
+.place-popup__stay {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--color-line);
+
+    p {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--color-sub);
+    }
+
+    .place-popup__actions {
+        margin-top: 6px;
+    }
+}
