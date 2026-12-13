@@ -1,9 +1,20 @@
 import React from 'react';
 import { siteSignature } from '../config/site';
 
+// 숙소 줄 (작성자 본인 일정에만): 숙소에서 나서는 시각 / 숙소 도착 시각
+const StayStart = ({ stay }) => (stay ? <p className="schedule-card__lodging">🛏 {stay.name} 출발 <strong>{stay.time}</strong></p> : null);
+
+const StayEnd = ({ stay }) => (stay ? (
+    <div className="schedule-card__lodging-end">
+        {stay.travelText && <p className="schedule-card__travel">↓ {stay.travelText}</p>}
+        <p className="schedule-card__lodging">🛏 {stay.name} 도착 <strong>{stay.time}</strong></p>
+    </div>
+) : null);
+
 const ScheduleDay = ({ day }) => (
     <section className="schedule-card__day">
         <h3>{day.dayNo}일차{day.dateLabel && <small> {day.dateLabel}</small>}</h3>
+        {day.rows.length > 0 && <StayStart stay={day.startStay} />}
         <ol>{day.rows.map((row) => (
             <li key={row.order}>
                 {row.travelText && <p className="schedule-card__travel">↓ {row.travelText}</p>}
@@ -15,6 +26,7 @@ const ScheduleDay = ({ day }) => (
                 {row.memo && <p className="schedule-card__memo">{row.memo}</p>}
             </li>
         ))}</ol>
+        {day.rows.length > 0 && <StayEnd stay={day.endStay} />}
         {day.rows.length === 0 && <p className="schedule-card__empty">담은 장소가 없어요.</p>}
     </section>
 );

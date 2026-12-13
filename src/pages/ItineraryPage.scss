@@ -215,6 +215,15 @@ $page-line: #eee;
     }
 }
 
+// 숙소 줄 (작성자 본인에게만)
+.day-timetable__row.is-lodging {
+    background-color: #eceff1;
+
+    .day-timetable__clock {
+        color: #37474f;
+    }
+}
+
 .day-timetable__clock {
     color: var(--color-secondary-strong);
     font-weight: 700;

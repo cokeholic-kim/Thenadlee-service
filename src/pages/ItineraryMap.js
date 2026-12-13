@@ -8,12 +8,16 @@ import { legsToLines } from '../route/legsToLines';
 import { formatDistance, formatDuration, summarizeLegs } from '../route/formatRoute';
 import { findTravelMode } from '../route/travelModes';
 import { loginPathHere } from '../session/loginPath';
-import { dayTimetable } from '../itinerary/itineraryTimetable';
+import { dayTimetable, itineraryDayEnds } from '../itinerary/itineraryTimetable';
+import { routePoints } from '../itinerary/dayEnds';
+import { stayMarkers } from '../map/markerIcon';
 import DayTimetableList from './DayTimetableList';
 import { categoryColor } from '../community/spotCategories';
 import CategoryLegend from '../map/CategoryLegend';
 
 const MAP_STYLE = { width: '100%', height: '360px' };
+// 장소가 없는 날은 숙소 사이 경로를 그리지 않음
+const NO_ENDS = { start: null, end: null };
 
 const toPlaces = (items) => items.map((item) => ({ lat: item.lat, lon: item.lon, spotName: item.spotName, category: item.category }));
 
@@ -30,23 +34,30 @@ const RouteSummary = ({ legs, loading, travelMode, placeCount }) => {
     );
 };
 
+// 핀에 종류 색과 방문 순서 번호, 이름표는 장소 이름 + 숙소 핀(작성자 본인에게만 숙소가 있음)
+const useDayMarkers = (places, ends) => useMemo(() => [
+    ...places.map((place, index) => ({ lat: place.lat, lng: place.lon, label: place.spotName, color: categoryColor(place.category), badge: index + 1 })),
+    ...stayMarkers(ends),
+], [places, ends]);
+
 // 고른 일차의 장소를 지도에 번호와 함께 찍고, 저장된 이동수단으로 실제 경로를 그림 + 그 경로로 계산한 시간표
-const DayRouteMap = ({ day, travelMode, provider }) => {
+//   숙소가 있으면 경로·시간표가 숙소에서 출발해 숙소로 돌아옴
+const DayRouteMap = ({ day, ends, travelMode, provider }) => {
     const { items } = day;
     const places = useMemo(() => toPlaces(items), [items]);
-    // 핀에 종류 색과 방문 순서 번호, 이름표는 장소 이름
-    const markers = useMemo(() => places.map((place, index) => ({ lat: place.lat, lng: place.lon, label: place.spotName, color: categoryColor(place.category), badge: index + 1 })), [places]);
-    const { legs, loading } = useRouteLegs(places, travelMode, true, null, provider);
+    const points = useMemo(() => routePoints(places, ends), [places, ends]);
+    const markers = useDayMarkers(places, ends);
+    const { legs, loading } = useRouteLegs(points, travelMode, true, null, provider);
     const lines = useMemo(() => legsToLines(legs), [legs]);
-    const timetable = useMemo(() => dayTimetable(day, loading ? [] : legs, travelMode), [day, legs, loading, travelMode]);
+    const timetable = useMemo(() => dayTimetable(day, loading ? [] : legs, travelMode, ends), [day, legs, loading, travelMode, ends]);
     const center = markers[0] ? { lat: markers[0].lat, lng: markers[0].lng } : null;
     if (!center) return <p className="itinerary-map__note">이 날은 담은 장소가 없어요.</p>;
     return (
         <>
             <MapView provider={provider} center={center} markers={markers} lines={lines} fitTo={markers} className="itinerary-map__map" style={MAP_STYLE} markerIcon="pin" />
             <CategoryLegend spots={places} />
-            <RouteSummary legs={legs} loading={loading} travelMode={travelMode} placeCount={places.length} />
-            <DayTimetableList items={items} timetable={timetable} />
+            <RouteSummary legs={legs} loading={loading} travelMode={travelMode} placeCount={points.length} />
+            <DayTimetableList items={items} timetable={timetable} startTime={day.startTime} ends={ends} />
         </>
     );
 };
@@ -64,13 +75,14 @@ const DayTabs = ({ days, active, onChange }) => (days.length < 2 ? null : (
 const ItineraryMap = ({ itinerary }) => {
     const [active, setActive] = useState(0);
     const provider = providerFor(itinerary.region);
+    const ends = useMemo(() => (itinerary.days[active]?.items.length > 0 ? itineraryDayEnds(itinerary, active) : NO_ENDS), [itinerary, active]);
     if (!itinerary.days.some((day) => day.items.length > 0)) return null;
     return (
         <section className="itinerary-map">
             <h2>지도로 보기</h2>
             <DayTabs days={itinerary.days} active={active} onChange={setActive} />
             <MapScriptGate provider={provider}>
-                <DayRouteMap key={active} day={itinerary.days[active]} travelMode={itinerary.travelMode} provider={provider} />
+                <DayRouteMap key={active} day={itinerary.days[active]} ends={ends} travelMode={itinerary.travelMode} provider={provider} />
             </MapScriptGate>
         </section>
     );

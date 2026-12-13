@@ -17,3 +17,8 @@ const pinSvg = (color, text, glyph) => `<svg xmlns="http://www.w3.org/2000/svg" 
 
 /** 핀 그림 주소 (color: 종류 색, text: 순서 번호, glyph: 'stay' 면 번호 대신 침대 그림) */
 export const pinIconUrl = (color, text = '', glyph = null) => `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(pinSvg(color, text, glyph))}`;
+
+/** 숙소 핀 (dayEnds 의 { start, end }): 시작·끝 숙소가 같은 곳이면 하나만 */
+export const stayMarkers = (ends) => [ends.start, ends.end].filter(Boolean)
+    .filter((point, index, list) => list.findIndex((other) => other.lat === point.lat && other.lon === point.lon) === index)
+    .map((point) => ({ lat: point.lat, lng: point.lon, label: point.spotName, color: STAY_PIN_COLOR, glyph: PIN_GLYPHS.STAY }));

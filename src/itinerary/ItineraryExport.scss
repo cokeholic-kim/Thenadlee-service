@@ -134,6 +134,17 @@
     margin: 0 0 4px 104px;
 }
 
+// 숙소 줄 (작성자 본인 일정에만)
+.schedule-card__lodging {
+    margin: 4px 0;
+    color: #37474f;
+    font-size: 13px;
+
+    strong {
+        margin-left: 4px;
+    }
+}
+
 .schedule-card__footer {
     margin: 16px 0 0;
     color: #999;

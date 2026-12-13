@@ -21,7 +21,7 @@ import "./CreateSchedule.scss";
 import { trackEvent } from "../analytics/analytics";
 import { categoryColor } from "../community/spotCategories";
 import { routePoints } from "../itinerary/dayEnds";
-import { PIN_GLYPHS, STAY_PIN_COLOR } from "../map/markerIcon";
+import { stayMarkers } from "../map/markerIcon";
 import useActiveDayEnds from "./useActiveDayEnds";
 
 const MAP_STYLE = { width: '100%', height: '100vh' };
@@ -59,11 +59,6 @@ const usePlacePopupProps = (provider, cityName, onLocate) => {
     : <PlacePopup place={popup.place} nearby={popup.nearby} cityName={cityName} onSelect={select} onClose={close} onLocate={onLocate}/>);
   return { popup: popup && { position: popup.position, content }, onPointClick, onPlaceClick, focus: popup?.pan ? popup.position : undefined };
 };
-
-// 숙소 핀: 시작·끝 숙소가 같은 곳이면 하나만
-const stayMarkers = (ends) => [ends.start, ends.end].filter(Boolean)
-  .filter((point, index, list) => list.findIndex((other) => other.lat === point.lat && other.lon === point.lon) === index)
-  .map((point) => ({ lat: point.lat, lng: point.lon, label: point.spotName, color: STAY_PIN_COLOR, glyph: PIN_GLYPHS.STAY }));
 
 const useMarkers = (places, ends) => useMemo(() => [
   ...places.map((spot, index) => ({ lat: spot.lat, lng: spot.lon, label: spot.spotName, color: categoryColor(spot.category), badge: index + 1 })),

@@ -3,7 +3,7 @@ import { groupApi } from '../api/groupApi';
 import { getApiErrorMessage } from '../util/apiError';
 import { formatDateTime } from './groupFormat';
 import useForecast, { FORECAST_DAYS } from './useForecast';
-import { planDayTimetable } from './planDay';
+import { planDayEnds, planDayTimetable } from './planDay';
 import { DaySchedule, RouteHint, clockText } from './PlanDayTools';
 import './SpotComments.scss';
 import { toastError, confirmDialog } from '../ui/feedback';
@@ -85,12 +85,13 @@ const DayWeather = ({ weather }) => (weather ? <span className="day-weather">{we
 
 // 하루: 날씨, 출발·끝 시각, 더 짧은 순서 안내, 장소별 도착 시각과 댓글
 const PlanDay = ({ group, day, data, weather, run }) => {
-    const timetable = planDayTimetable(day, data.travelMode);
+    const ends = planDayEnds(data, day);
+    const timetable = planDayTimetable(day, data.travelMode, ends);
     return (
         <div className="plan-comments__day">
             <h3>{day.dayNo}일차<DayWeather weather={weather} /></h3>
-            <DaySchedule timetable={timetable} travelMode={data.travelMode} />
-            <RouteHint day={day} group={group} />
+            <DaySchedule day={day} timetable={timetable} travelMode={data.travelMode} ends={ends} />
+            <RouteHint day={day} group={group} ends={ends} />
             <ol>{day.spots.map((spot, index) => <SpotRow key={spot.spotId} groupId={group.id} spot={spot} time={timetable.rows[index]} canDelete={data.canDelete} run={run} />)}</ol>
         </div>
     );
