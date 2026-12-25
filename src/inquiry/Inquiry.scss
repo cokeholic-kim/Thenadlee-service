@@ -83,8 +83,8 @@
 
     &.is-primary {
         border-color: var(--color-primary-strong);
-        background-color: var(--color-primary-strong);
-        color: #fff;
+        background-color: var(--color-primary);
+        color: var(--color-on-primary);
         font-weight: 700;
     }
 
@@ -163,8 +163,8 @@
 .inquiry-new {
     padding: 2px 8px;
     border-radius: 999px;
-    background-color: var(--color-primary-strong);
-    color: #fff;
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
     font-size: 12px;
     font-weight: 700;
 }

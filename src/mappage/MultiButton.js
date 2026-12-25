@@ -1,5 +1,6 @@
 import React from 'react';
-import { FaBookOpen, FaRegSave, FaRoute, FaShareAlt } from 'react-icons/fa';
+import { FaBookOpen, FaHome, FaRegSave, FaRoute, FaShareAlt } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
 import { trackEvent } from '../analytics/analytics';
 import './MultiButton.scss';
 
@@ -15,6 +16,7 @@ const MultiButton = ({ setBlog, setRecommend, setSaving, setSharing }) => (
             <FaRegSave aria-hidden="true" /><span>일정 저장</span>
         </button>
         <div className="map-toolbar__subs">
+            <Link to="/" className="map-toolbar__sub is-mobile-only" aria-label="홈으로" title="홈으로"><FaHome aria-hidden="true" /></Link>
             <SubButton icon={<FaRoute aria-hidden="true" />} label="추천 일정" onClick={() => setRecommend(true)} />
             <SubButton icon={<FaBookOpen aria-hidden="true" />} label="여행기" onClick={() => setBlog(true)} />
             <SubButton icon={<FaShareAlt aria-hidden="true" />} label="공유하기" onClick={() => setSharing(true)} />

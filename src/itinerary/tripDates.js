@@ -37,6 +37,14 @@ export const departureTimeOfDay = (startDate, dayIndex) => {
     return date > new Date() ? date : null;
 };
 
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+// 고른 여행 날짜 (예: 12.25(금))
+export const dateWithWeekday = (value) => {
+    const date = parseDate(value);
+    return date ? `${date.getMonth() + 1}.${date.getDate()}(${WEEKDAYS[date.getDay()]})` : '';
+};
+
 // 일차 탭에 보여줄 날짜 (예: 12.1)
 export const shortDateLabel = (startDate, dayIndex) => {
     const date = dateOfDay(startDate, dayIndex);

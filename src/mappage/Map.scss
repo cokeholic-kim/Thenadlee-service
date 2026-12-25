@@ -2,7 +2,7 @@
     margin: 0; padding: 0; box-sizing: border-box ;
 }
 
-// 모바일: 지도 → 메뉴 버튼 → 선택목록(달력·일차·담은 장소) → 추천장소 순으로 세로 배치
+// 모바일: 지도 → 내 일정 → 추천 장소 순으로 세로 배치
 // (예전 .map :nth-child 규칙은 모든 하위 요소에 걸려 화면이 깨졌으므로 직계 자식만 지정)
 @media ( max-width: 600px ) {
     .map{
@@ -10,14 +10,8 @@
         align-items: stretch;
         padding: 0;
 
-        > .map-area{ order: 1; width: 100%; }
-        > #blockbtn{ order: 2; }
+        > .map-area{ order: 1; flex: none; width: 100%; }
         > .LeftControlbar{ order: 3; }
         > .RightControlbar{ order: 4; }
-
-        // GoogleMap 높이는 인라인 스타일(100vh)이라 모바일에서만 덮어씀
-        .map-area .map-container{
-            height: 60vh !important;
-        }
     }
 }

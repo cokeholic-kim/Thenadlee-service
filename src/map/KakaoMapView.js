@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './MapView.scss';
+import { fitPaddingOf } from './fitPadding';
 import { PIN_HEIGHT, PIN_WIDTH, pinIconUrl } from './markerIcon';
 
 const DEFAULT_LEVEL = 8;
-// 여러 장소에 맞출 때 지도 가장자리 여백(px)
-const FIT_PADDING = 60;
 const LINE_WEIGHT = 5;
 const LINE_OPACITY = 0.85;
 
@@ -134,7 +133,8 @@ const useFitTo = (map, points) => {
         }
         const bounds = new window.kakao.maps.LatLngBounds();
         points.forEach((point) => bounds.extend(toLatLng(point)));
-        map.setBounds(bounds, FIT_PADDING, FIT_PADDING, FIT_PADDING, FIT_PADDING);
+        const { top, right, bottom, left } = fitPaddingOf(map.getNode());
+        map.setBounds(bounds, top, right, bottom, left);
     }, [map, points]);
 };
 

@@ -1,10 +1,11 @@
-$modal-text: #333;
-$modal-sub: #777;
+$modal-text: var(--color-text);
+$modal-sub: var(--color-sub);
 $modal-line: #ddd;
 $modal-soft: #f5f5f5;
-$modal-primary: #f2a65a;
-$modal-mint: #5cc8c3;
-$modal-danger: #d64545;
+$modal-primary: var(--color-primary);
+$modal-on-primary: var(--color-on-primary);
+$modal-mint: var(--color-secondary-strong);
+$modal-danger: var(--color-danger);
 
 .map-modal {
     position: fixed;
@@ -125,7 +126,7 @@ $modal-danger: #d64545;
         &.is-primary {
             border-color: $modal-primary;
             background-color: $modal-primary;
-            color: #fff;
+            color: $modal-on-primary;
         }
 
         &.is-mint {
@@ -161,6 +162,7 @@ $modal-danger: #d64545;
 
         &.is-official {
             background-color: $modal-primary;
+            color: $modal-on-primary;
         }
 
         &.is-category {

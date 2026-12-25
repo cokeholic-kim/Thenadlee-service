@@ -8,7 +8,7 @@ import { trackEvent } from '../analytics/analytics';
 import StaySearch from './StaySearch';
 import './StaySection.scss';
 
-// 선택목록의 숙소 줄을 누르면 이 칸으로 옴 (숙소를 바꾸는 곳은 여기 한 곳)
+// 내 일정의 숙소 줄을 누르면 이 칸으로 옴 (숙소를 바꾸는 곳은 여기 한 곳)
 export const STAY_SECTION_ID = 'stay-section';
 const TRIP = 'trip';
 

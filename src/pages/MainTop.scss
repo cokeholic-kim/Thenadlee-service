@@ -81,7 +81,7 @@ $hero-sub: #4f5d5e;
 
     &__primary {
         background: $hero-orange;
-        color: #fff;
+        color: var(--color-on-primary);
         box-shadow: 0 8px 20px rgba(255, 159, 69, 0.35);
     }
 

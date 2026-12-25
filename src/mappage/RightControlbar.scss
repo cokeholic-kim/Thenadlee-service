@@ -1,107 +1,136 @@
-.RightControlbar{
-    width: 30%;
-    display: flex;
-    flex-direction: column;
-    text-align: center;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 5px;
+// 지도 오른쪽 추천 장소 목록
+.map .RightControlbar {
+    flex: 0 0 clamp(190px, 21vw, 320px);
     height: 100vh;
-    border: 0;
-    overflow: scroll;
-        .RightControlbar_inner{
-            background-color: #fafafa;
-            width: 100%;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-start;
-            align-items: center;
-            .RightControlbar_header{
-                font-size: 30px;
-                font-weight: bold;
-                margin-bottom: 10px;
-                
-            }
-            .RightControlbar_contents{
-                margin-top: 20px;
-                display: flex;
-                flex-direction: column;
-                width: 100%;
-                height: 100vh;
-                .RightControlbar_contents_li{
-                    padding: 10px;
-                    margin-bottom: 20px;
-                    display: flex;
-                    justify-content: space-between;
-                    width: 100%;
-                    height: 100px;
-                    .RightControlbar_contents_img{
-                        // background-repeat: no-repeat;
-                        // overflow: auto;
-                        width: 100px;
-                        height: 50px;
-                        .RightControlbar_contents_img_i{
-                            width: 100px;
-                            height: 70px;
-                        }
-                    }
-                    .RightControlbar_contents_p{
-                        width: 55%;
-                        display: flex;
-                        flex-direction: column;
-                        justify-content: space-between;
-                        .RightControlbar_contents_p_left{
-                            display: flex;
-                            justify-content: flex-start;
-                            :nth-child(1){
-                                margin-right: 10px;
-                                font-size: 15px ;
-                                text-align: left;
-                            }
-                            :nth-child(2){
-                                color: gray;
-                                font-size: 15px ;
-                                text-align: left;
-                            }
-                        }
-                        .RightControlbar_contents_p_right{
-                            display: flex;
-                            justify-content: flex-end;
-                            font-size: 18px;
-                            :nth-child(1){
-                                margin-right: 10px;
-                            }
-                        }
-                    }
-
-                }
-            }
-        }
-        
+    padding: 16px 14px;
+    overflow-y: auto;
+    background-color: #fff;
+    text-align: left;
+    word-break: keep-all;
 }
 
-// 모바일: 선택목록 아래에 전체 너비로 펼침 (페이지 스크롤로 보기)
-@media (max-width:600px){
-    .RightControlbar{
-        position: static;
-        width: 100%;
-        height: auto;
-        overflow: visible;
-        padding: 16px 8px;
-        border-top: 1px solid #eee;
-        .RightControlbar_inner{
-            background-color: #fafafa;
-            .RightControlbar_contents{
-                height: auto;
-            }
-        }
+.RightControlbar__title {
+    margin-bottom: 10px;
+    font-size: 20px;
+    font-weight: 700;
+
+    span {
+        color: var(--color-sub);
+        font-size: 14px;
+        font-weight: 400;
     }
 }
 
-// 휴대폰: 탭 이름("추천 장소")이 위에 있으므로 목록 제목은 숨김
-@media ( max-width: 600px ) {
-    .RightControlbar .RightControlbar_inner .RightControlbar_header {
+.spot-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 6px;
+
+    select,
+    button {
+        flex: 0 0 auto;
+        height: 34px;
+        border: 1px solid var(--color-line);
+        background-color: #fff;
+        color: var(--color-text);
+        font: inherit;
+        font-size: 13px;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    select {
+        padding: 0 2px;
+        border-radius: 8px;
+    }
+}
+
+.spot-toolbar__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.spot-toolbar .spot-toolbar__register {
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-secondary-strong);
+    font-weight: 700;
+
+    &:hover,
+    &:focus-visible {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
+// 종류·상황: 가로로 넘기는 한 줄 (PC 는 마우스로도 넘길 수 있게 얇은 스크롤 막대를 보여 줌)
+.spot-toolbar__chips {
+    position: relative;
+    display: flex;
+    gap: 6px;
+    padding-bottom: 6px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+
+    button {
+        padding: 0 12px;
+        border-radius: 999px;
+    }
+
+    button.is-active {
+        border-color: var(--color-secondary-strong);
+        background-color: var(--color-secondary-strong);
+        color: #fff;
+        font-weight: 600;
+    }
+}
+
+.spot-list {
+    margin: 0;
+    padding: 0;
+}
+
+.spot-empty {
+    padding: 24px 0;
+    color: var(--color-sub);
+    font-size: 14px;
+    line-height: 1.6;
+
+    button {
+        height: 36px;
+        margin-top: 10px;
+        padding: 0 14px;
+        border: 1px solid var(--color-line);
+        border-radius: 8px;
+        background-color: #fff;
+        color: var(--color-text);
+        font: inherit;
+        cursor: pointer;
+    }
+}
+
+// 휴대폰: 탭 이름("추천 장소")이 위에 있으므로 제목은 숨기고 페이지 스크롤로 봄
+@media (max-width: 600px) {
+    .map .RightControlbar {
+        flex: none;
+        width: 100%;
+        height: auto;
+        padding: 10px 16px 24px;
+        overflow: visible;
+    }
+
+    .RightControlbar__title {
         display: none;
+    }
+
+    .spot-toolbar__chips {
+        // 화면 끝까지 넘어가는 줄로 보이게
+        margin-inline: -16px;
+        padding: 0 16px 4px;
+        scrollbar-width: none;
     }
 }

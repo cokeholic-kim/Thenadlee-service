@@ -73,7 +73,7 @@ const MapArea = ({ provider, center, places, points, ends, route, highlight, onL
   const lines = useMemo(() => legsToLines(legs), [legs]);
   return (
     <div className="map-area" ref={areaRef}>
-      {/* 경로 패널은 지도 크기 기준으로 띄움 (휴대폰에서 아래에 붙는 여행 tip 과 겹치지 않게) */}
+      {/* 경로 패널은 지도 크기 기준으로 띄움 (휴대폰에서 아래에 붙는 여행 정보 과 겹치지 않게) */}
       <div className="map-area__map">
         {toolbar}
         <MapSearchBar provider={provider} center={center} cityName={cityName} onLocate={onLocate}/>
@@ -95,7 +95,7 @@ const useMobilePanel = () => {
   const show = useCallback((next) => {
     setPanel(next);
     if (window.matchMedia('(max-width: 600px)').matches) window.scrollTo({ top: 0, behavior: 'smooth' });
-    else if (next === MAP_PANELS.SPOTS) document.querySelector('.spot-toolbar button')?.focus();
+    else if (next === MAP_PANELS.SPOTS) document.querySelector('.spot-toolbar select')?.focus();
   }, []);
   useMapPanelRequest(show);
   return { panel, show };
@@ -109,7 +109,7 @@ const ScheduleMap = ({ place, marker, month, provider, toolbar }) => {
   const { panel, show } = useMobilePanel();
   const ends = useActiveDayEnds();
   const points = useMemo(() => routePoints(places, ends), [places, ends]);
-  // 경로(구간 이동 시간)는 지도와 시간표(선택목록)가 함께 씀
+  // 경로(구간 이동 시간)는 지도와 시간표(내 일정)가 함께 씀
   const route = useDayRoute(points, provider);
   return (
     <>

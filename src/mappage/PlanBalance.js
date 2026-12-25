@@ -12,7 +12,7 @@ const showCategory = (category) => {
     trackEvent('plan_hint', { category });
 };
 
-// 선택목록 아래 "구성 안내": 그날 담은 장소의 종류별 수 + 빠진 종류 안내 한 가지
+// 내 일정 아래 "구성 안내": 그날 담은 장소의 종류별 수 + 빠진 종류 안내 한 가지
 const PlanBalance = ({ activeDay, spots }) => {
     const remaining = useSelector((state) => state.add.right);
     const counts = useMemo(() => countPlanCategories(spots), [spots]);

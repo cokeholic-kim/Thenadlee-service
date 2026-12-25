@@ -21,7 +21,7 @@ export const SourceBadge = ({ spot }) => {
 
 const SpotActions = ({ spot, isAdded, onAdd, onEdit, onDelete, onReport }) => (
     <div className="map-modal__actions">
-        <button type="button" className="map-modal__button is-mint" disabled={isAdded} onClick={onAdd}>
+        <button type="button" className="map-modal__button is-primary" disabled={isAdded} onClick={onAdd}>
             {isAdded ? '일정에 담김' : '일정에 담기'}
         </button>
         {spot.isMine && <button type="button" className="map-modal__button" onClick={onEdit}>수정</button>}

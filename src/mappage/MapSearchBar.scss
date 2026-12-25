@@ -63,7 +63,7 @@ $search-max-width: 440px;
     padding: 0 14px;
     border: 0;
     border-radius: 999px;
-    background: var(--color-secondary);
+    background: var(--color-secondary-strong);
     color: #fff;
     font-size: 14px;
     font-weight: 700;
@@ -105,7 +105,7 @@ $search-max-width: 440px;
 
     span {
         color: var(--color-sub);
-        font-size: 12px;
+        font-size: 13px;
     }
 }
 
@@ -126,9 +126,9 @@ $search-max-width: 440px;
     margin-left: 4px;
     padding: 1px 6px;
     border-radius: 999px;
-    background: var(--color-primary-strong);
-    color: #fff;
-    font-size: 10px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: 12px;
     vertical-align: middle;
 }
 
@@ -163,7 +163,8 @@ $search-max-width: 440px;
 }
 
 .map-search__results .map-search__badge.is-twin {
-    background: var(--color-secondary);
+    background: var(--color-secondary-strong);
+    color: #fff;
 }
 
 // 검색 전 제안 (많이 가는 곳): 순위 숫자 + 이름
@@ -185,10 +186,11 @@ $search-max-width: 440px;
 .map-search__group .map-search__basis {
     margin-left: 6px;
     color: var(--color-sub);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 400;
 }
 
 .map-search__results .map-search__badge.is-done {
     background: var(--color-sub);
+    color: #fff;
 }

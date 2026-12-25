@@ -2,45 +2,11 @@
     margin: 0; padding: 0; box-sizing: border-box ; 
 }
 
-@media ( max-width: 600px ) {
-    #map{
-        flex-direction: column;
-    }
-}
-//     div{
-//         display: flex;
-//         flex-direction: column;
-//         justify-content: center;
-//         align-items: center;
-//         padding: 0;
-        // .LeftBox{
-        //     width: auto;
-        //     height: 30vh;
-        //     border: 0;
-        //     display: block;
-        //     border: 0;
-        // }
-        // .GoogleMapBox{
-        //     display: block;
-        //     border: 0;
-        // }
-        // .RightBox{
-        //     width: auto;
-        //     height: 30vh;
-        //     background-color: #fafafa;
-        //     display: block;
-        //     border: 0;
-        // }
-        // .SearchBox{
-        //     display: none;
-        // }
-
-//     }
-// }
 // 지도 위에 경로 패널을 띄우기 위한 기준 영역
 .map-area {
     position: relative;
-    width: 100%;
+    flex: 1 1 0;
+    min-width: 0;
 }
 
 // 지도와 경로 패널 묶음 (경로 패널의 위치 기준)
@@ -69,7 +35,7 @@
     }
 
     .map .map-area .map-container {
-        height: 46vh !important;
+        height: 40vh !important;
     }
 
     .map-mobile-tabs {
@@ -100,8 +66,8 @@
         margin-left: 6px;
         padding: 0 6px;
         border-radius: 999px;
-        background-color: var(--color-primary-strong);
-        color: #fff;
+        background-color: var(--color-primary);
+        color: var(--color-on-primary);
         font-size: 12px;
         line-height: 20px;
     }
@@ -116,7 +82,7 @@
 
     .descdiv.is-mobile-only {
         display: flex;
-        margin: 0 0 12px;
+        margin: 24px 0 0;
     }
 
 }

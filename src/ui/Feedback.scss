@@ -125,8 +125,8 @@
 
     &.is-primary {
         border-color: var(--color-primary-strong);
-        background-color: var(--color-primary-strong);
-        color: #fff;
+        background-color: var(--color-primary);
+        color: var(--color-on-primary);
         font-weight: 700;
     }
 

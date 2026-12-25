@@ -1,369 +1,133 @@
-.LeftControlbar{
-    padding: 20px 10px;
-    background: rgba(255, 255, 255, 0.25);
-    width: 30%;
+// 지도 왼쪽 패널: 도시·여행 날짜·숙소·내 일정
+.map .LeftControlbar {
+    flex: 0 0 clamp(200px, 23vw, 340px);
     height: 100vh;
-    background-color: #ffffff;
-    overflow-y: scroll ;
+    padding: 16px 14px 24px;
+    overflow-y: auto;
+    background-color: #fff;
+    text-align: left;
+    word-break: keep-all;
+}
 
-    .background{
-        background: rgba(255, 255, 255, 0.25);
-        width: 100%; 
-        text-align: center;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-        align-items: center;
-    
-    }
-    .Place{
-        width: 100%;
-        margin-bottom:15px ;
-        text-align: center;
-        #korCityname{font-size: 30px; font-weight: bold; margin: 0 0 10px;}
-        #engCityname{font-size: 18px; font-weight: 600;}
-    }
+.plan-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+    margin-bottom: 12px;
+}
 
-    .center{text-align: center;}
+.plan-head__home {
+    flex-basis: 100%;
+    margin-bottom: 8px;
+    color: var(--color-text);
+    font-size: 16px;
+    font-weight: 800;
+    text-decoration: none;
 
-    .planeticketing{
-        width: 100%;
-        #Flightbutton{
-            display: flex;
-            justify-content: center;
-        }
-        .Flightbutton{
-            color: #000;
-            cursor: pointer;
-            border-radius: 4px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border: none;
-            padding: 4px 8px;
-            box-shadow: rgba(31, 38, 135, 0.14 ) 0px 8px 32px 0px;
-            background: rgba(255, 255, 255, 0.25);
-        }
-    }
-    .selectList{
-        width: 100%;
-        margin-top: 30px;
-        font-size: 20px;
-    }
-    #tabs{
-        width: 100%;
-        .tab{
-            color:#616161 ;
-            border-bottom:2px solid #98dde3;
-            width: 100%;
-            text-align: center;
-            line-height: 30px;
-            font-size: 18px;
-        }
-    }
-
-    .left_bottom_ul{
-        width: 100%;
-    }
-    .center{
-        width: 100%;
-        #seletedSpotsCount {
-            font-size: 1.64rem;
-            color: #ffa500;
-            font-family: inherit;
-        }
-    }
-    // 일차 탭 영역 (예전 인라인 margin 16px 0 을 옮김)
-    .day-tabs-section {
-        width: 100%;
-        margin: 16px 0;
-    }
-    // 일차 고르게 나누기: 2일 이상·장소가 일차 수보다 많을 때, 일차 탭 아래 작은 글자 버튼 (되돌리기 알림이 뜸)
-    .RedistributeBtn {
-        margin-top: 8px;
-        padding: 4px 12px;
-        border: 1px dashed var(--color-secondary);
-        border-radius: 999px;
-        background-color: #fff;
+    &:hover,
+    &:focus-visible {
         color: var(--color-secondary-strong);
-        font-size: 12px;
-        cursor: pointer;
-
-        &:hover,
-        &:focus-visible {
-            background-color: var(--color-secondary-soft);
-        }
     }
-    .center2{
-        width: 100%;
-        display: flex;
-        justify-content: center;
-        gap: 8px;
-        padding: 4px 0 12px;
-        // 동선 정리: 장소가 3곳 이상일 때, 주 색 테두리 버튼 (되돌리기 알림이 뜸)
-        .OptimizeBtn {
-            padding: 6px 14px;
-            border: 1px solid var(--color-secondary);
-            border-radius: 999px;
-            background-color: #fff;
-            color: var(--color-secondary-strong);
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
+}
 
-            &:hover,
-            &:focus-visible {
-                background-color: var(--color-secondary-soft);
-            }
-        }
-        // 비우기: 담은 장소가 있을 때만, 눈에 덜 띄는 글자 버튼 (되돌리기 알림이 뜸)
-        .Clearbtn {
-            padding: 6px 12px;
-            border: 1px solid var(--color-line);
-            border-radius: 999px;
-            background-color: #fff;
-            color: var(--color-danger);
-            font-size: 13px;
-            cursor: pointer;
+.plan-head__city {
+    font-size: 28px;
+    font-weight: 800;
+}
 
-            &:hover,
-            &:focus-visible {
-                border-color: var(--color-danger);
-                background-color: var(--color-danger-soft);
-            }
-        }
-    }
-    // 담은 장소가 없을 때 안내 문구
-    .empty-cart-guide{
-        font-size: 13px ;
-        line-height: 1.6;
-        color: var(--color-sub);
-    }
-    .empty-cart-button{
+.plan-head__weather {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    color: var(--color-sub);
+    font-size: 13px;
+}
+
+.LeftControlbar__title {
+    margin: 24px 0 10px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.day-tabs-section {
+    margin-bottom: 14px;
+}
+
+.plan-empty {
+    color: var(--color-sub);
+    font-size: 14px;
+    line-height: 1.6;
+
+    button {
+        height: 40px;
         margin-top: 10px;
-        padding: 8px 14px;
-        border: 1px solid var(--color-primary-strong);
-        border-radius: 999px;
+        padding: 0 16px;
+        border: 1px solid var(--color-line);
+        border-radius: 8px;
         background-color: #fff;
-        color: var(--color-primary-strong);
-        font-size: 13px;
+        color: var(--color-text);
+        font: inherit;
         font-weight: 700;
         cursor: pointer;
 
         &:hover,
         &:focus-visible {
-            background-color: var(--color-primary-soft);
+            border-color: var(--color-secondary-strong);
         }
     }
-    .trip-term{
-        margin: 4px 0 0;
-        color: var(--color-sub);
-        font-size: 13px;
-        text-align: center;
-    }
-    .ul-style{
-    margin-top: 20px;
+}
+
+// 동선 정리·비우기·일차 나누기: 누르면 바로 바뀌고 되돌리기 알림이 뜸
+.plan-buttons {
     display: flex;
-    flex-direction: column;
-    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 4px 0 12px;
+}
+
+.LeftControlbar .OptimizeBtn,
+.LeftControlbar .Clearbtn,
+.LeftControlbar .RedistributeBtn {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    background-color: #fff;
+    color: var(--color-secondary-strong);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--color-secondary-strong);
+        background-color: var(--color-secondary-soft);
     }
 }
 
-@media ( max-width: 1200px ) {
-    .LeftControlbar{
-        width: 35%;
-        z-index: 101;
-    }
-     .background{
-        .Place{
-            // 도시이름, 날씨 등이 있다. 
-            width: 70%;
-            #korCityname{
-                font-size: 25px;
-            }
-            #engCityname{
-                margin-bottom: 20px;
-            }
-            .wheather{
-                display: none;
-                // position: absolute;
-                // width: 50%;
-                // top: -20px;
-                // left: 50px;
-                // z-index: 90;
-                // text-shadow: 5px 5px 5px white;
-                // background-color: rgba(255, 255, 255, 0.25);
-            }
-        }
-        .planeticketing{
-            display: none ;
-        }
-
-        .selectList{
-            font-size: 25px;
-        }
-        .left_bottom_ul{
-            // .center{
-            //     display: flex;
-            //     flex-direction: column;
-            // }
-            // .center2{
-            //     .Clearbtn{
-            //         width: 100%;
-            //         h6{
-            //             font-size: 13px;
-            //         }
-            //     }
-            // }
-        }
-}
+.LeftControlbar .RedistributeBtn {
+    margin-top: 8px;
 }
 
+.LeftControlbar .Clearbtn {
+    color: var(--color-danger);
+    font-weight: 400;
 
-
-@media ( max-width: 768px ) {
-    .LeftControlbar{
-     .background{
-        .planeticketing{
-            display: none;
-        }
-        .left_bottom_ul{
-            .center{
-                display: flex;
-                flex-direction: column;
-            }
-            .center2{
-                // 동선 정리·비우기를 반씩 나눠 한 줄로
-                .OptimizeBtn{
-                    flex: 1;
-                    white-space: nowrap;
-                }
-                .Clearbtn{
-                    flex: 1;
-                    white-space: nowrap;
-                    h6{
-                        font-size: 13px;
-                    }
-                }
-            }
-        }
+    &:hover,
+    &:focus-visible {
+        border-color: var(--color-danger);
+        background-color: var(--color-danger-soft);
     }
 }
-}
-
-// 모바일: 지도 아래에 전체 너비로 펼쳐서 달력·일차 탭·담은 장소를 모두 보여줌
-@media ( max-width: 600px ) {
-    .LeftControlbar{
-        width: 100%;
-        height: auto;
-        padding: 16px;
-        overflow: visible;
-        border-top: 1px solid #eee;
-        .background{
-            .Place{
-                position: static;
-                width: 100%;
-                margin-bottom: 8px;
-            }
-            .selectList{
-                display: block;
-                margin-top: 16px;
-            }
-            .left_bottom_ul{
-                .center2 .Clearbtn{
-                    width: 60%;
-                }
-                .ul-style{
-                    display: flex;
-                }
-            }
-        }
-    }
-}
-
-//     @media ( max-width: 600px ) {
-//         * {
-//             margin: 0;
-//             padding: 0;
-//             box-sizing: border-box;
-            
-//         }
-//         .LeftControlbar{
-//             width: 100% ;
-//             height: 220px ;
-//             overflow-x: scroll;
-//             .background{
-//                 width: 100%;
-//                 height: 150px;
-//                 .Place{
-//                     position: absolute;
-//                     top: 20px ;
-//                     z-index: 5;
-//                 }
-//                 .planeticketing{
-//                     display: none;
-//                 }
-//                 .selectList{
-//                     font-size: 35px;
-//                     order: 1;
-//                     position: relative;
-//                     p{
-//                         position: absolute;
-//                         font-size: 25px;
-//                         left: 0;
-//                         top: 30px;
-//                         z-index: 10;
-//                     }
-//                     // order: 2;
-//                     // font-size: 25px;
-//                     // font-weight: bold;
-//                 }
-//                 .center{
-//                     display: none;
-//                 }
-//                 .left_bottom_ul{
-//                     display: flex;
-//                     flex-direction: row;
-//                     .center{
-//                         // 시간
-//                         margin: 0;
-//                         order: 1;
-//                         position: absolute;
-//                         top: 0;
-//                     }
-//                     .center2{
-//                         order: 2;
-//                         position: relative ;
-//                         height: 0;
-//                         .Clearbtn{
-//                             width: 100px;
-//                             position: absolute;
-//                             left: 0;
-//                             top: -70px;
-//                             z-index: 9;
-//                             h6{
-//                                 font-size: 13px;
-//                             }
-//                         }
-//                     }
-//                     .ul-style{
-//                         display: flex;
-//                         flex-direction: row;
-    
-//                     }
-//                 }
-//             }
-    
-//         }
-//     }
-// }
 
 // 지도 화면 제휴 링크 (주소가 있을 때만 보임)
 .LeftControlbar .map-partner {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    margin: 6px auto 0;
+    margin-bottom: 10px;
     padding: 6px 10px;
     border: 1px solid var(--color-line);
     border-radius: 8px;
@@ -380,56 +144,48 @@
         border-radius: 4px;
         background-color: #eee;
         color: var(--color-sub);
-        font-size: 10px;
+        font-size: 12px;
     }
-}
-
-.LeftControlbar .planeticketing {
-    display: flex;
-    justify-content: center;
-}
-
-// 비우기 버튼은 글자 크기만큼 (예전 폭 지정 규칙 덮어씀)
-.LeftControlbar .background .left_bottom_ul .center2 .Clearbtn {
-    width: auto;
 }
 
 // 시간표: 일차별 출발 시각과 일정이 끝나는 시각
 .LeftControlbar .day-start-time {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin: 0 10px 10px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    background-color: var(--color-secondary-soft);
-    color: var(--color-secondary-strong);
+    gap: 4px 8px;
+    margin-bottom: 14px;
+    color: var(--color-text);
     font-size: 14px;
     font-weight: 600;
 
     input {
-        height: 32px;
+        height: 36px;
         padding: 0 6px;
         border: 1px solid var(--color-line);
         border-radius: 8px;
         background-color: #fff;
+        color: var(--color-text);
         font: inherit;
     }
 }
 
 .LeftControlbar .day-end-time {
-    margin: 0 10px 8px;
+    margin: 10px 0 12px;
     color: var(--color-sub);
-    font-size: 13px;
-    text-align: right;
+    font-size: 14px;
 
     strong {
         color: var(--color-secondary-strong);
     }
+
+    &.is-stay {
+        margin-top: 0;
+    }
 }
 
-// 숙소에서 출발·숙소 도착 줄 (숙소 이름을 누르면 숙소 칸으로)
+// 숙소 이름을 누르면 숙소 칸으로
 .LeftControlbar .day-stay-name {
     padding: 0;
     border: 0;
@@ -437,16 +193,33 @@
     color: inherit;
     font: inherit;
     font-weight: 700;
+    text-align: left;
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
 }
 
-.LeftControlbar .day-end-time.is-stay {
-    text-align: left;
+// 휴대폰: 지도 아래에 전체 너비로 펼치고 페이지 스크롤로 봄 (홈으로 가는 길은 지도 위 도구 줄에 있음)
+@media (max-width: 600px) {
+    .map .LeftControlbar {
+        flex: none;
+        width: 100%;
+        height: auto;
+        padding: 14px 16px 24px;
+        overflow: visible;
+    }
 
-    p {
-        margin: 0;
-        text-align: right;
+    // 탭 이름("내 일정")이 위에 있으므로 제목도 숨김
+    .plan-head__home,
+    .LeftControlbar__title {
+        display: none;
+    }
+
+    .plan-head__city {
+        font-size: 20px;
+    }
+
+    .day-tabs-section {
+        margin-top: 14px;
     }
 }

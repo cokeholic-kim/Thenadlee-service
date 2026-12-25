@@ -5,22 +5,21 @@
     bottom: 40px;
     display: flex;
     flex-direction: column;
-    justify-content: space-evenly;
-    width: min(400px, calc(100% - 32px));
-    min-height: 106px;
+    width: max-content;
+    max-width: min(400px, calc(100% - 32px));
     gap: 6px;
     z-index: 2;
-    border-radius: 5px;
-    background: rgba($color: #fff, $alpha: 0.7);    align-items: center;
-    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.95);
+    align-items: flex-start;
+    padding: 12px 14px;
     .titleh4{
-        color: #04626c;
+        font-size: 15px;
     }
     // 종류별 추천 페이지 링크 (여러 개면 줄바꿈)
     .descdiv__categories {
         display: flex;
         flex-wrap: wrap;
-        justify-content: center;
         gap: 4px 10px;
         font-size: 13px;
 
@@ -39,7 +38,7 @@
     .descdiv__articles {
         display: flex;
         flex-direction: column;
-        align-items: center;
+        align-items: flex-start;
         gap: 2px;
         max-width: 100%;
         font-size: 13px;
@@ -81,7 +80,7 @@
     .descdiv {
         position: static;
         width: auto;
-        min-height: 0;
+        max-width: none;
         margin: 12px 16px 0;
         background: #f1f8f8;
     }

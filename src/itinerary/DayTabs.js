@@ -22,7 +22,7 @@ const DayTabs = () => {
                 ))}
             </div>
             {days.length === 1 && !startDate && (
-                <p className="day-tabs__hint">여행 기간을 고르면 날짜별로 일정을 나눌 수 있어요.</p>
+                <p className="day-tabs__hint">여행 날짜를 정하면 일차별로 나눌 수 있어요.</p>
             )}
         </div>
     );

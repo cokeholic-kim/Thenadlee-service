@@ -42,14 +42,14 @@ const useCityMedia = (cityId, section) => {
     return { media, handlers, refresh: () => run(() => adminApi.refreshCityMedia(cityId, section)) };
 };
 
-// 지도 화면 "여행 tip"의 도시 영상 큐레이션: 구역(인기 / 월별 축제)마다 엉뚱한 영상은 숨기고 좋은 영상은 고정 (에디터 이상)
+// 지도 화면 "여행 정보"의 도시 영상 큐레이션: 구역(인기 / 월별 축제)마다 엉뚱한 영상은 숨기고 좋은 영상은 고정 (에디터 이상)
 const CityMediaManager = ({ cityId }) => {
     const [section, setSection] = useState(POPULAR);
     const { media, handlers, refresh } = useCityMedia(cityId, section);
     return (
         <section className="admin-section">
             <h2>도시 영상</h2>
-            <p className="admin__hint">지도 화면 "여행 tip"의 영상 버튼에서 보이는 영상이에요. 검색 결과라 엉뚱한 영상이 섞이면 숨기고, 좋은 영상은 고정해 맨 앞에 보여 주세요. 구역마다 따로 적용돼요.</p>
+            <p className="admin__hint">지도 화면 "여행 정보"의 영상 버튼에서 보이는 영상이에요. 검색 결과라 엉뚱한 영상이 섞이면 숨기고, 좋은 영상은 고정해 맨 앞에 보여 주세요. 구역마다 따로 적용돼요.</p>
             <SectionPicker section={section} onChange={setSection} />
             {!media && <p className="admin-media__empty">영상을 불러오는 중…</p>}
             {media && (

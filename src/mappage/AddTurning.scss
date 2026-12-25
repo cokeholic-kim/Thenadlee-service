@@ -1,479 +1,174 @@
-.AddTurning_contents_li{
-    padding: 10px;
-    margin-bottom: 20px;
-    display: flex;
-    justify-content: space-between;
-    width: 100%;
-    height: 100px;
-    position: relative;
-    .AddTurning_contents_img{
-        width: 95px;
-        height: 65px;
-        margin-right: 5px;
-        .AddTurning_contents_img_i{
-            width: 95px;
-            height: 65px;
-        }
-    }
-    .AddTurning_contents_arrow{
-        display: flex;
-        flex-direction: column;
-        justify-content: space-around ;
-        align-items: center;
-        height: 75%;
-        position: absolute;
-        right: 15px;
-        top: 5px ;
-        :nth-child(1){
-            font-size: 15px;
-        }
-        :nth-child(1):hover{
-            font-size: 25px;
-            transition: 0.5s;
-        }
-        :nth-child(2){
-            font-size: 15px;
-        }
-        :nth-child(2):hover{
-            font-size: 25px;
-            transition: 0.5s;
-        }
+// 내 일정: 번호와 번호 사이를 이동 시간이 있는 선으로 이음 (지도의 핀·경로와 같은 모양)
+$plan-no-size: 26px;
+$plan-gap: 10px;
+$plan-line-width: 2px;
+$plan-line-left: calc(($plan-no-size - $plan-line-width) / 2);
 
-    }
-    .AddTurning_contents_p{
-        width: 55%;
-        display: flex;
-        flex-direction: column;
-        .AddTurning_contents_p_left{
-            display: flex;
-            align-items: flex-start;
-            flex-direction: column;
-            :nth-child(1){
-                margin-right: 10px;
-                font-size: 15px;
-                text-align: left;
-            }
-            :nth-child(2){
-                color: gray;
-                font-size: 15px;
-                text-align: left;
-            }
-        }
-        .AddTurning_contents_p_right{
-            display: flex;
-            justify-content: flex-end;
-            font-size: 18px;
-            :nth-child(1){
-                margin-right: 10px;
-            }
-        }
-    }
+.plan-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 
-}
-
-
-
-@media ( max-width: 1200px ) {
-.LeftControlbar .background .left_bottom_ul .ul-style .AddTurning_contents_li{
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-bottom: 30px;
-            width: 90%;
-            margin-left: 10px;
-            .AddTurning_contents_img{
-                margin-bottom: 5px;
-                // width: 100%;
-                width: 120px ;
-                // .RightControlbar_contents_img_i{
-                //     // width: 100px;
-                //     // height: 50px;
-                // }
-                .AddTurning_contents_img_i{
-                    width: 120px ;
-                }
-            }
-            .AddTurning_contents_arrow{
-                display: flex;
-                flex-direction: column;
-                justify-content: space-around ;
-                align-items: center;
-                height: 75%;
-                position: absolute;
-                right: -14px;
-                top: 5px ;
-                :nth-child(1){
-                    font-size: 15px;
-                }
-                :nth-child(1):hover{
-                    font-size: 25px;
-                    transition: 0.5s;
-                }
-                :nth-child(2){
-                    font-size: 15px;
-                }
-                :nth-child(2):hover{
-                    font-size: 25px;
-                    transition: 0.5s;
-                }
-        
-            }
-            .AddTurning_contents_p{
-                display: flex;
-                flex-direction: row;
-                justify-content: space-between;
-                width: 120px;
-                .AddTurning_contents_p_left{
-                    width: 90%;
-                    display: flex;
-                    flex-direction: column;
-                    :nth-child(1){
-                        width: 100%;
-                    }
-                    :nth-child(2){
-                        width: 100%;
-                        span{
-                            font-size: 12px;
-                        } 
-                    }
-                }
-                .AddTurning_contents_p_right{
-                    width: 10%;
-                    margin-left: 10px;
-                    .div{
-                        width: 90%;
-                    }
-                    
-                }
-            }
-        }
-}
-
-@media ( max-width: 768px ) {
-.LeftControlbar .background 
-    .left_bottom_ul{
-        .center{}
-        .center2{}
-        .ul-style .AddTurning_contents_li{
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-bottom: 30px;
-            width: 60%;
-            margin-left: 20px;
-            height: auto;
-            .AddTurning_contents_img{
-                margin-bottom: 5px;
-                // width: 100%;
-                width: 100px ;
-                // .RightControlbar_contents_img_i{
-                //     // width: 100px;
-                //     // height: 50px;
-                // }
-                .AddTurning_contents_img_i{
-                    width: 100px ;
-                }
-            }
-            .AddTurning_contents_arrow{
-                display: flex;
-                flex-direction: column;
-                justify-content: space-around ;
-                align-items: center;
-                height: 75%;
-                position: absolute;
-                right: -35px;
-                top: 5px ;
-                :nth-child(1){
-                    font-size: 15px;
-                }
-                :nth-child(1):hover{
-                    font-size: 25px;
-                    transition: 0.5s;
-                }
-                :nth-child(2){
-                    font-size: 15px;
-                }
-                :nth-child(2):hover{
-                    font-size: 25px;
-                    transition: 0.5s;
-                }
-        
-            }
-            .AddTurning_contents_p{
-                display: flex;
-                flex-direction: row;
-                justify-content: space-between;
-                width: 100px;
-                .AddTurning_contents_p_left{
-                    width: 80%;
-                    :nth-child(1){
-                        width: 100%;
-                    }
-                    :nth-child(2){
-                        width: 100%;
-                        span{
-                            font-size: 12px;
-                            width: 100%;
-                        } 
-                    }
-                }
-                .AddTurning_contents_p_right{
-                    width: 20%;
-                    font-size: 15px;
-                    .div{
-                        width: 80%;
-                        span{
-                            width: 80%;
-                        }
-                    }
-                    
-                }
-            }
-        }
-}
-}
-
-@media ( max-width: 600px ) {
-.LeftControlbar .background .left_bottom_ul .ul-style .AddTurning_contents_li{
-            // margin-bottom: 30px;
-            // margin-left: 10px;
-            // margin-bottom: 30px;
-            // width: 70%;
-            // margin-left: 10px;
-            .AddTurning_contents_img{
-                // order: 1;
-                // width: 130px ;
-                .AddTurning_contents_img_i{
-                    // width: 130px ;
-                    // height: 70px;
-                }
-                // margin-bottom: 25px;
-                // // width: 100%;
-                // width: 120px ;
-                // // .RightControlbar_contents_img_i{
-                // //     // width: 100px;
-                // //     // height: 50px;
-                // // }
-                // .RightControlbar_contents_img_i{
-                //     width: 120px ;
-                // }
-            }
-            .AddTurning_contents_arrow{
-                // display: flex;
-                // flex-direction: column;
-                // justify-content: space-around ;
-                // align-items: center;
-                // height: 75%;
-                // position: absolute;
-                // right: -14px;
-                // top: 5px ;
-                :nth-child(1){
-                    // font-size: 15px;
-                }
-                :nth-child(1):hover{
-                    // font-size: 25px;
-                    // transition: 0.5s;
-                }
-                :nth-child(2){
-                    // font-size: 15px;
-                }
-                :nth-child(2):hover{
-                    // font-size: 25px;
-                    // transition: 0.5s;
-                }
-        
-            }
-            .AddTurning_contents_p{
-                // width: 130px ;
-                // display: flex;
-                .AddTurning_contents_p_left{
-                    :nth-child(1){
-                        // font-size: 0;
-                        // width: 90px;
-                    }
-                    :nth-child(2){
-                        // font-size: 40px;
-                        // font-size: 30px ;
-                        // order: 2;
-                    }   
-                }
-                .AddTurning_contents_p_right{
-                    // order: 1;
-                }
-        }
+    &.is-dragging {
+        cursor: grabbing;
     }
 }
-// 끌어서 순서 바꾸기: 손잡이(⋮⋮)와 끄는 중인 카드
-.AddTurning_contents_li {
+
+.plan-item {
+    background-color: #fff;
+    text-align: left;
     cursor: grab;
     user-select: none;
-    background-color: #fff;
 
     &[data-dragging='true'] {
-        cursor: grabbing;
         border-radius: 8px;
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+        cursor: grabbing;
     }
 
-    .AddTurning_contents_arrow .AddTurning_handle {
+    button {
         display: flex;
+        flex: none;
         align-items: center;
         justify-content: center;
         width: 32px;
-        height: 44px;
-        padding: 0;
-        border: none;
-        border-radius: 6px;
-        background: none;
-        color: #888;
-        font-size: 24px !important;
-        cursor: grab;
-        // 손잡이에서는 브라우저 스크롤 대신 끌기
-        touch-action: none;
-
-        // 기존 화살표용 :nth-child 글자 크기 규칙이 아이콘을 줄이지 않게 고정
-        svg {
-            width: 20px;
-            height: 14px;
-            margin: 0 !important;
-            font-size: 20px !important;
-        }
-
-        &:hover,
-        &:focus-visible {
-            background-color: #f1f1f1;
-            color: #333;
-            font-size: 24px !important;
-        }
-    }
-
-    // 빼기: 연한 동그라미 안의 ×, 올리거나 초점이면 빨간색
-    .AddTurning_remove {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        // 좁은 화면에서 옆 글자에 밀려 찌그러지지 않게 크기 고정
-        flex: 0 0 28px;
-        width: 28px;
-        min-width: 28px;
-        height: 28px;
-        padding: 0;
-        border: 1px solid #e2e2e2;
-        border-radius: 50%;
-        background-color: #fff;
-        color: #999;
-        cursor: pointer;
-        transition: background-color 0.15s, border-color 0.15s, color 0.15s;
-
-        svg {
-            width: 16px;
-            height: 16px;
-            margin: 0 !important;
-            font-size: 16px !important;
-        }
-
-        &:hover,
-        &:focus-visible {
-            border-color: #f5b5b5;
-            background-color: #fdecec;
-            color: #e53935;
-        }
-    }
-
-    .AddTurning_noimg {
-        display: block;
-        border-radius: 4px;
-        background-color: #eee;
-    }
-}
-
-.ul-style.is-dragging {
-    cursor: grabbing;
-}
-
-// PC(1201px 이상): 이름 줄 오른쪽 위에 손잡이, 아래 줄 휴지통과 겹치지 않게 이름 오른쪽을 비움
-@media ( min-width: 1201px ) {
-    .LeftControlbar .AddTurning_contents_li .AddTurning_contents_arrow {
-        justify-content: flex-start;
-    }
-
-    .LeftControlbar .AddTurning_contents_li .AddTurning_contents_arrow .AddTurning_handle {
         height: 32px;
-    }
-
-    .LeftControlbar .AddTurning_contents_li .AddTurning_contents_p .AddTurning_contents_p_left {
-        padding-right: 30px;
-    }
-}
-
-// 이름 칸과 빼기 버튼이 겹치지 않게: 버튼 칸은 버튼 크기만큼, 이름은 남은 너비 안에서 줄바꿈
-.LeftControlbar .background .left_bottom_ul .ul-style .AddTurning_contents_li .AddTurning_contents_p {
-    .AddTurning_contents_p_left {
-        flex: 1 1 auto;
-        min-width: 0;
-        overflow-wrap: anywhere;
-    }
-
-    .AddTurning_contents_p_right {
-        flex: 0 0 auto;
-        width: auto;
-        margin-left: 4px;
-
-        .AddTurning_remove {
-            margin-right: 0;
-        }
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        color: var(--color-sub);
+        cursor: pointer;
     }
 }
 
-// 시간표: 카드 위 "이전 장소에서 이동", 카드 아래 "도착–출발 시각·머무는 시간"
-.LeftControlbar .ul-style .AddTurning_contents_li {
-    flex-wrap: wrap;
-    height: auto;
-    min-height: 100px;
-}
-
-.AddTurning_travel {
-    flex-basis: 100%;
-    order: -1;
-    margin: 0 0 6px;
+.plan-travel {
+    margin-left: $plan-line-left;
+    padding: 6px 0 6px calc($plan-no-size / 2 + $plan-gap);
+    border-left: $plan-line-width solid var(--color-line);
     color: var(--color-sub);
-    font-size: 12px;
+    font-size: 13px;
     text-align: left;
 }
 
-.AddTurning_timing {
-    display: flex;
-    flex-basis: 100%;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    margin-top: 6px;
-    font-size: 13px;
+.plan-item__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: start;
+    padding: 2px 0;
 
-    select {
-        height: 30px;
-        padding: 0 6px;
-        border: 1px solid var(--color-line);
-        border-radius: 8px;
-        background-color: #fff;
-        font: inherit;
-        font-size: 13px;
+    // 번호 아래로 다음 장소까지 이어지는 선
+    &::before {
+        content: '';
+        position: absolute;
+        top: $plan-no-size;
+        bottom: 0;
+        left: $plan-line-left;
+        width: $plan-line-width;
+        background-color: var(--color-line);
     }
 }
 
-.AddTurning_clock {
-    color: var(--color-secondary-strong);
+.plan-item:last-child .plan-item__row::before {
+    display: none;
+}
+
+.plan-item__no {
+    position: relative;
+    width: $plan-no-size;
+    height: $plan-no-size;
+    margin-right: $plan-gap;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 13px;
     font-weight: 700;
+    line-height: $plan-no-size;
+    text-align: center;
+}
+
+.plan-item__body {
+    min-width: 0;
+}
+
+.plan-item__name {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: $plan-no-size;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+}
+
+.plan-item__external {
+    display: inline-block;
+    color: var(--color-secondary-strong);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.plan-item__timing {
+    // 이름 아래 한 줄 (번호 칸만 비우고 버튼 아래까지 씀)
+    grid-column: 2 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    color: var(--color-secondary-strong);
+    font-size: 14px;
+
+    select {
+        height: 32px;
+        padding: 0 4px;
+        border: 1px solid var(--color-line);
+        border-radius: 8px;
+        background-color: #fff;
+        color: var(--color-text);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+    }
+}
+
+.plan-item__clock {
+    font-weight: 600;
     white-space: nowrap;
 }
 
-// 카드가 세로로 쌓이는 폭: 시간표 줄은 카드 너비 전체
-@media (max-width: 1200px) {
-    .LeftControlbar .ul-style .AddTurning_contents_li {
-        .AddTurning_travel,
-        .AddTurning_timing {
-            flex-basis: auto;
-            width: 100%;
-        }
+.plan-item .plan-item__remove {
+    font-size: 17px;
+
+    &:hover,
+    &:focus-visible {
+        background-color: var(--color-danger-soft);
+        color: var(--color-danger);
+    }
+}
+
+.plan-item .plan-item__handle {
+    cursor: grab;
+    // 손잡이에서는 브라우저 스크롤 대신 끌기
+    touch-action: none;
+
+    svg {
+        width: 18px;
+        height: 14px;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background-color: var(--color-surface);
+        color: var(--color-text);
+    }
+}
+
+// 휴대폰: 손가락으로 누르기 쉽게 40px
+@media (max-width: 600px) {
+    .plan-item button {
+        width: 40px;
+        height: 40px;
+    }
+
+    .plan-item__timing select {
+        height: 36px;
     }
 }

@@ -1,47 +1,103 @@
-.react-datepicker__month-container{
+// 여행 날짜: 한 줄 버튼 + 누르면 펼쳐지는 달력
+.trip-dates {
     width: 100%;
 }
-.calP{
-    margin-top: 20px;
-    font-size: 24px;
-}
-// @media ( max-width: 1200px ){
-//     .react-datepicker{  
-//     }
-// }
 
-@media ( max-width: 768px ){
-    .react-datepicker{
-        .react-datepicker__month-container{
-        }
+.trip-dates__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    background-color: #fff;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    word-break: keep-all;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--color-secondary-strong);
     }
-
 }
 
-// 모바일: 지도 아래 선택목록 영역에서 달력을 가운데 정렬해 보여줌 (예전엔 공간이 없어 숨겼음)
-@media ( max-width: 600px ){
-    .LeftControlbar .react-datepicker{
-        display: inline-block;
-        margin: 0 auto;
-    }
+.trip-dates__label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
 }
 
-.calHint {
-    margin: 4px 0 8px;
+.trip-dates__days {
     color: var(--color-sub);
-    font-size: 12px;
+    font-weight: 400;
 }
 
-// 달력 글자가 9~11px 로 작아 읽기 어려워 12px 이상으로
-.LeftControlbar .react-datepicker {
-    font-size: 12px;
+.trip-dates__action {
+    flex: none;
+    color: var(--color-secondary-strong);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.trip-dates__hint {
+    margin: 10px 0 6px;
+    color: var(--color-sub);
+    font-size: 13px;
+}
+
+// 달력을 칸 너비에 맞춰 넓히고 날짜 칸을 누르기 쉽게 (라이브러리 기본은 17px)
+.trip-dates .react-datepicker {
+    width: 100%;
+    max-width: 340px;
+    border-color: var(--color-line);
+    font-family: inherit;
+    font-size: 14px;
+
+    .react-datepicker__month-container {
+        float: none;
+        width: 100%;
+    }
+
+    .react-datepicker__month {
+        margin: 6px;
+    }
 
     .react-datepicker__current-month {
-        font-size: 13px;
+        font-size: 15px;
+    }
+
+    .react-datepicker__day-names,
+    .react-datepicker__week {
+        display: flex;
     }
 
     .react-datepicker__day-name,
     .react-datepicker__day {
-        font-size: 12px;
+        flex: 1;
+        width: auto;
+        margin: 0;
+        line-height: 36px;
+    }
+
+    .react-datepicker__day--in-range,
+    .react-datepicker__day--in-selecting-range {
+        border-radius: 0;
+        background-color: var(--color-secondary-soft);
+        color: var(--color-text);
+    }
+
+    .react-datepicker__day--range-start,
+    .react-datepicker__day--range-end,
+    .react-datepicker__day--selecting-range-start {
+        border-radius: 6px;
+        background-color: var(--color-secondary-strong);
+        color: #fff;
     }
 }

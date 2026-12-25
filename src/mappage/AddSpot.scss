@@ -1,356 +1,187 @@
-.RightControlbar_contents_li{
-    padding: 10px;
-    margin-bottom: 20px;
+// 추천 장소 카드: 사진 | 이름·종류 | 지도에서 보기·담기 (칸이 좁으면 버튼이 이름 아래로 내려감)
+$spot-photo-size: 64px;
+$spot-text-min: 130px;
+$spot-photo-size-mobile: 56px;
+$spot-text-min-mobile: 105px;
+
+.spot-card {
     display: flex;
-    justify-content: space-between;
-    width: 90%;
-    height: 200px;   
-    .RightControlbar_contents_img{
-        width: 100px;
-        height: 50px;
-        margin-right: 5px;
-        .RightControlbar_contents_img_i{
-            width: 100px;
-            height: 50px;
-        }
-    }
-    .RightControlbar_contents_p{
-        width: 100px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        .RightControlbar_contents_p_left{
-            display: flex;
-            flex-direction: column;
-            :nth-child(1){
-                margin-right: 10px;
-                font-size: 18px;
-            }
-            :nth-child(2){
-                color: gray;
-                font-size: 18px;
-            }
-        }
-        .RightControlbar_contents_p_right{
-            display: flex;
-            justify-content: flex-end;
-            :nth-child(1){
-                margin-right: 10px;
-                font-size: 18px;
-            }
-        }
-    } 
-}
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-line);
+    list-style: none;
+    text-align: left;
 
-
-@media ( max-width: 1200px ) {
-    .RightControlbar .RightControlbar_inner{
-        .RightControlbar_contents{
-            .RightControlbar_contents_li{
-                align-items: center;
-                display: flex;
-                flex-direction: column;
-                margin-bottom: 30px;
-                width: 90%;
-                margin-left: 10px;
-                .RightControlbar_contents_img{
-                    margin-bottom: 25px;
-                    // width: 100%;
-                    width: 120px ;
-                    // .RightControlbar_contents_img_i{
-                    //     // width: 100px;
-                    //     // height: 50px;
-                    // }
-                    .RightControlbar_contents_img_i{
-                        width: 120px ;
-                    }
-                }
-                .RightControlbar_contents_p{
-                    display: flex;
-                    flex-direction: row;
-                    justify-content: space-between;
-                    width: 125px;
-                    .RightControlbar_contents_p_left{
-                        width: 90%;
-                        margin-right: 10px;
-                        :nth-child(1){
-                            width: 100%;
-                            
-                        }
-                        :nth-child(2){
-                            width: 100%;
-                            span{
-                                font-size: 12px;
-                            } 
-                        }
-                    }
-                    .RightControlbar_contents_p_right{
-                        width: 10%;
-                        margin-left: 10px;
-                        display: flex;
-                        justify-items: flex-end;
-                        div{
-                            width: 90%;
-                        }
-                        
-                    }
-                }
-            }
+    button {
+        font: inherit;
+        cursor: pointer;
     }
+
+    // 지도에 표시 중인 장소
+    &.is-located {
+        box-shadow: inset 0 0 0 2px var(--color-highlight);
+        border-radius: 8px;
+        // 테두리 안쪽 여백만큼 바깥으로 넓혀 카드 안 배치가 바뀌지 않게
+        margin-inline: -8px;
+        padding-inline: 8px;
     }
 }
 
-@media ( max-width: 768px ) {
-    .RightControlbar .RightControlbar_inner{
-        .RightControlbar_header{
-            p{
-                font-size: 25px;
-            }
-        }
-        .RightControlbar_contents{
-            .RightControlbar_contents_li{
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                margin-bottom: 30px;
-                width: 70%;
-                margin-left: 20px;
-                .RightControlbar_contents_img{
-                    margin-bottom: 25px;
-                    // width: 100%;
-                    width: 100px ;
-                    // .RightControlbar_contents_img_i{
-                    //     // width: 100px;
-                    //     // height: 50px;
-                    // }
-                    .RightControlbar_contents_img_i{
-                        width: 100px ;
-                    }
-                }
-                .RightControlbar_contents_p{
-                    display: flex;
-                    width: 100px;
-                    margin-right: 6px;
-                    .RightControlbar_contents_p_left{
-                        width: 90%;
-                        display: flex;
-                        justify-content: space-between;
-                        .RightControlbar_contents_p_left:nth-child(1){
-                            width: 100%;
-                            font-size: 0;
-                        }
-                        .RightControlbar_contents_p_left:nth-child(2){
-                            width: 100%;
-                            span{
-                                font-size: 12px;
-                                width: 100%;
-                            } 
-                        }
-                    }
-                    .RightControlbar_contents_p_right{
-                        width: 10%;
-                        div{
-                            width: 80%;
-                            span{
-                                width: 100%;
-                            }
-                        }
-                        
-                    }
-                }
-            }
-    }
-    }
-}
+.spot-card .spot-card__photo {
+    flex: 0 0 $spot-photo-size;
+    width: $spot-photo-size;
+    height: $spot-photo-size;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    overflow: hidden;
 
-// @media ( max-width: 600px ) {
-//     .RightControlbar .RightControlbar_inner .RightControlbar_contents .RightControlbar_contents_li{
-//                 margin-bottom: 30px;
-//                 margin-left: 10px;
-//                 width: 130px ;
-//                 .RightControlbar_contents_img{
-//                     order: 1;
-//                     width: 130px ;
-//                     .RightControlbar_contents_img_i{
-//                         width: 130px ;
-//                         height: 70px;
-//                     }
-//                 }
-//                 .RightControlbar_contents_p{
-//                     width: 130px ;
-//                     display: flex;
-//                     justify-content: space-between;
-//                     .RightControlbar_contents_p_left{
-//                         :nth-child(1){
-//                             font-size: 0;
-//                             width: 90px;
-//                         }
-//                         :nth-child(2){
-//                             // font-size: 40px;
-//                             font-size: 30px ;
-//                         }
-//                     }
-//                     .RightControlbar_contents_p_right{
-//                         position: relative;
-//                         div{
-//                             // span{
-//                             //     font-size: 20px;
-//                             // }
-//                         }
-//                     }
-//                 }
-//             }
-//                     // margin-bottom: 25px;
-//                     // // width: 100%;
-//                     // width: 120px ;
-//                     // // .RightControlbar_contents_img_i{
-//                     // //     // width: 100px;
-//                     // //     // height: 50px;
-//                     // // }
-//                     // .RightControlbar_contents_img_i{
-//                     //     width: 120px ;
-//                     // }
-//                 }
-//                 .RightControlbar_contents_p{
-//                     // order: 2;
-//                     // position: absolute;
-//                     // right: 0;
-//                     // top: 0;
-//                     // display: flex;
-//                     // flex-direction: row;
-//                     // justify-content: space-between;
-//                     // width: 120px;
-//                     .RightControlbar_contents_p_left{
-//                         // order: 1;
-//                         // position: relative;
-//                             :nth-child(1){
-//                                 // position: absolute;
-//                                 // font-size: 0 ;
-    
-//                             }
-//                             :nth-child(2){
-//                                 // width: 100%;
-//                                 // order: 2 ;
-//                                 // color: white;
-//                                 span{
-//                                     // font-size: 13px;
-//                                 } 
-//                             }
-//                         }
-//                     .RightControlbar_contents_p_right{
-//                         // order: 2;
-//                         // color: white;
-//                         // font-size: 50px;
-//                         div{
-//                             // font-size: 50px;
-//                         }
-                        
-//                     }
-//                 }
-// 1200px 이하: 이름·버튼이 가로로 놓이는 카드에서 여행자 배지는 별도 줄에 글자 길이만큼만 표시
-// (배지 → 줄바꿈(::before) → 이름·버튼 순서)
-@media ( max-width: 1200px ) {
-    .map .RightControlbar .RightControlbar_inner .RightControlbar_contents .RightControlbar_contents_li .RightControlbar_contents_p{
-        flex-wrap: wrap;
-        .spot-card__badge,
-        .spot-card__rank{
-            order: -2;
-        }
-        &::before{
-            content: '';
-            order: -1;
-            flex-basis: 100%;
-            height: 0;
-        }
-    }
-}
-
-// 모바일: 추천 장소 카드를 한 줄(사진 · 이름 · 버튼)로 표시. 위의 1200px·768px 세로 카드 규칙보다 우선하도록 .map 을 붙임
-@media ( max-width: 600px ) {
-    .map .RightControlbar .RightControlbar_inner .RightControlbar_contents .RightControlbar_contents_li{
-        flex-direction: row;
-        align-items: center;
+    img {
+        display: block;
         width: 100%;
-        height: auto;
-        margin: 0;
-        padding: 10px 8px;
-        border-bottom: 1px solid #eee;
-        .RightControlbar_contents_img{
-            flex: 0 0 72px;
-            width: 72px;
-            height: 54px;
-            margin: 0 10px 0 0;
-            border-radius: 4px;
-            background-color: #eee;
-            overflow: hidden;
-            .RightControlbar_contents_img_i{
-                width: 72px;
-                height: 54px;
-                object-fit: cover;
-            }
-        }
-        .RightControlbar_contents_p{
-            flex: 1;
-            width: auto;
-            margin: 0;
-            flex-direction: row;
-            align-items: center;
-            .RightControlbar_contents_p_left{
-                flex: 1;
-                width: auto;
-                margin: 0;
-                text-align: left;
-                span{
-                    font-size: 15px;
-                }
-            }
-            .RightControlbar_contents_p_right{
-                width: auto;
-                margin: 0;
-                align-items: center;
-            }
-        }
+        height: 100%;
+        object-fit: cover;
     }
 }
 
-// 601~1200px: 버튼 칸이 10% 로 좁아 "지도에서 보기"·"자세히 보기"가 카드 밖으로 밀려 안 보이던 문제
-// → 버튼 줄을 카드 너비 전체로 두고 가운데 정렬
-@media ( min-width: 601px ) and ( max-width: 1200px ) {
-    .map .RightControlbar .RightControlbar_inner .RightControlbar_contents .RightControlbar_contents_li .RightControlbar_contents_p .RightControlbar_contents_p_right {
-        flex: 1 0 100%;
-        justify-content: center;
-        align-items: center;
-        width: 100%;
-        margin-left: 0;
+.spot-card__body {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    min-width: 0;
+}
 
-        div {
-            width: auto;
-        }
+.spot-card__text {
+    flex: 1 1 $spot-text-min;
+    min-width: 0;
+}
 
-        // 카드가 가장 좁을 때(약 80px)도 세 버튼이 한 줄에 들어가게 여백을 줄이고, 그래도 넘치면 다음 줄로
-        flex-wrap: wrap;
+.spot-card .spot-card__name {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: left;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
 
-        .spot-card__locate,
-        .spot-card__info {
-            margin-right: 4px;
-            padding: 0 2px;
-        }
+    span {
+        color: var(--color-sub);
+        font-weight: 400;
+    }
+
+    &:hover,
+    &:focus-visible {
+        color: var(--color-secondary-strong);
+        text-decoration: underline;
+        text-underline-offset: 3px;
     }
 }
 
-// PC(1201px 이상): 버튼 줄을 글자 칸 오른쪽에 붙여 사진과 겹치지 않게
-@media ( min-width: 1201px ) {
-    .map .RightControlbar .RightControlbar_inner .RightControlbar_contents .RightControlbar_contents_li .RightControlbar_contents_p .RightControlbar_contents_p_right {
-        justify-content: flex-start;
-        gap: 4px;
-        width: 100%;
-        margin-left: 0;
+.spot-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    margin: 2px 0 0;
+    color: var(--color-sub);
+    font-size: 13px;
+    line-height: 1.5;
+}
 
-        .spot-card__locate,
-        .spot-card__info,
-        .spot-card__add {
-            margin-right: 0;
-            padding: 0 3px;
-        }
+.spot-card__rank {
+    color: var(--color-primary-strong);
+    font-weight: 700;
+}
+
+.spot-card__user {
+    color: var(--color-secondary-strong);
+    font-weight: 600;
+}
+
+.spot-card__actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+}
+
+.spot-card .spot-card__locate,
+.spot-card .spot-card__add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    background-color: #fff;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.spot-card .spot-card__locate {
+    width: 36px;
+    padding: 0;
+    color: var(--color-sub);
+
+    &:hover,
+    &:focus-visible,
+    &.is-active {
+        border-color: var(--color-highlight);
+        color: var(--color-highlight);
+    }
+}
+
+.spot-card .spot-card__add {
+    padding: 0 14px;
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 700;
+
+    svg {
+        width: 11px;
+    }
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--color-primary-hover);
+        background-color: var(--color-primary-hover);
+    }
+}
+
+// 휴대폰: 한 줄 카드로 낮춰 여러 곳이 보이게, 버튼은 손가락으로 누르기 쉽게 40px
+@media (max-width: 600px) {
+    .spot-card {
+        gap: 10px;
+        padding: 10px 0;
+    }
+
+    .spot-card .spot-card__photo {
+        flex-basis: $spot-photo-size-mobile;
+        width: $spot-photo-size-mobile;
+        height: $spot-photo-size-mobile;
+    }
+
+    .spot-card__text {
+        flex-basis: $spot-text-min-mobile;
+    }
+
+    .spot-card .spot-card__add {
+        padding: 0 12px;
+    }
+
+    .spot-card .spot-card__locate,
+    .spot-card .spot-card__add {
+        height: 40px;
+    }
+
+    .spot-card .spot-card__locate {
+        width: 40px;
     }
 }

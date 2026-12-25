@@ -5,7 +5,7 @@ import { ARTICLES_PATH, articlePath } from '../article/articlePaths';
 
 const LINK_COUNT = 2;
 
-// "여행 tip" 안 그 여행지 매거진 글 링크 (글이 없으면 안 보임)
+// "여행 정보" 안 그 여행지 매거진 글 링크 (글이 없으면 안 보임)
 const CityArticleLinks = ({ cityName }) => {
     const articles = useCityArticles(cityName);
     if (articles.length === 0) return null;

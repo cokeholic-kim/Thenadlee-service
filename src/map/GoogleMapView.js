@@ -2,13 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { GoogleMap, InfoWindowF, MarkerF, OverlayViewF, PolylineF } from '@react-google-maps/api';
 import { FILE_URL } from '../config/apiurl';
 import './MapView.scss';
+import { fitPaddingOf } from './fitPadding';
 import { PIN_HEIGHT, PIN_WIDTH, pinIconUrl } from './markerIcon';
 
 const DEFAULT_ZOOM = 12;
 const LINE_WEIGHT = 5;
 const LINE_OPACITY = 0.85;
-// 여러 장소에 맞출 때 지도 가장자리 여백(px)
-const FIT_PADDING = 60;
 const NO_POINTS = [];
 // 지도에서 보기로 고른 장소: 이보다 멀리 보고 있으면 이 배율까지 확대
 const FOCUS_ZOOM = 15;
@@ -82,7 +81,7 @@ const useFitTo = (map, points) => {
         }
         const bounds = new window.google.maps.LatLngBounds();
         points.forEach((point) => bounds.extend(point));
-        map.fitBounds(bounds, FIT_PADDING);
+        map.fitBounds(bounds, fitPaddingOf(map.getDiv()));
     }, [map, points]);
 };
 

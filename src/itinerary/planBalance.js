@@ -1,4 +1,4 @@
-// 하루 일정의 장소 종류 구성과 안내 한 가지 (지도 화면 선택목록 아래 "구성 안내")
+// 하루 일정의 장소 종류 구성과 안내 한 가지 (지도 화면 내 일정 아래 "구성 안내")
 import { SPOT_CATEGORIES, categoryIcon, categoryLabel } from '../community/spotCategories';
 
 // 이만큼 담았을 때부터 안내 (1~2곳일 때는 아직 고르는 중이라 보지 않음)

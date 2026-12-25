@@ -164,8 +164,8 @@
 
 .auth-primary {
     border: 0;
-    background-color: var(--color-primary-strong);
-    color: #fff;
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
 
     &:disabled {
         background-color: #ddd;

@@ -9,8 +9,8 @@ const FOCUS_CLASS = 'is-guide-focus';
 
 // 단계마다 살짝 강조할 영역 (PC 영역이 안 보이는 휴대폰은 다음 후보: 아래 탭·도구 줄)
 const STEPS = [
-    { title: '장소 담기', body: '추천 장소 목록의 ＋를 누르거나, 지도에서 가게·명소를 바로 눌러 담아요. 위 검색창으로 찾아도 돼요.', received: '받은 일정이 담겨 있어요. 장소를 빼거나 더해 보세요.', targets: ['.RightControlbar', '.map-mobile-tabs'] },
-    { title: '순서·시간 정하기', body: '선택목록에서 끌어서 순서를 바꾸면 실제 이동 경로와 시간이 그려져요. "동선 정리"로 자동 정렬도 돼요.', targets: ['.LeftControlbar .left_bottom_ul', '.map-mobile-tabs'] },
+    { title: '장소 담기', body: '추천 장소의 "담기"를 누르거나, 지도에서 가게·명소를 바로 눌러 담아요. 위 검색창으로 찾아도 돼요.', received: '받은 일정이 담겨 있어요. 장소를 빼거나 더해 보세요.', targets: ['.RightControlbar', '.map-mobile-tabs'] },
+    { title: '순서·시간 정하기', body: '내 일정에서 끌어서 순서를 바꾸면 실제 이동 경로와 시간이 그려져요. "동선 정리"로 자동 정렬도 돼요.', targets: ['.LeftControlbar .left_bottom_ul', '.map-mobile-tabs'] },
     { title: '저장·공유', body: '"공유하기"로 로그인 없이 링크·일정표 이미지를 친구에게 보낼 수 있어요. 저장해 두려면 로그인하세요.', targets: ['.map-toolbar'] },
 ];
 

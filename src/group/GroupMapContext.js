@@ -23,7 +23,7 @@ export const GroupMapBanner = () => {
     return (
         <div className="group-map-banner">
             <strong>모임: {group.name}</strong>
-            <span>제안 {group.wishes.length}곳 · 장소 ⓘ 에서 "모임에 제안"</span>
+            <span>제안 {group.wishes.length}곳. 장소 이름을 누르면 "모임에 제안"할 수 있어요</span>
             <Link to={`/groups/${group.id}`}>모임으로 돌아가기</Link>
         </div>
     );
