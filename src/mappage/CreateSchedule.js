@@ -7,6 +7,7 @@ import { legsToLines } from "../route/legsToLines";
 import RoutePanel from "../route/RoutePanel";
 import MonthDesc from "./MonthDesc";
 import MobilePanelTabs from "./MobilePanelTabs";
+import MapHeightHandle from "./MapHeightHandle";
 import { MAP_PANELS, useMapPanelRequest } from "./mapPanelEvents";
 import useMapPlacePopup from "./useMapPlacePopup";
 import PlacePopup, { PlacePopupLoading } from "../community/PlacePopup";
@@ -73,7 +74,7 @@ const MapArea = ({ provider, center, places, points, ends, route, highlight, onL
   const lines = useMemo(() => legsToLines(legs), [legs]);
   return (
     <div className="map-area" ref={areaRef}>
-      {/* 경로 패널은 지도 크기 기준으로 띄움 (휴대폰에서 아래에 붙는 여행 정보 과 겹치지 않게) */}
+      {/* 경로 패널은 지도 크기 기준으로 띄움 (휴대폰에서 아래에 붙는 손잡이·탭과 겹치지 않게) */}
       <div className="map-area__map">
         {toolbar}
         <MapSearchBar provider={provider} center={center} cityName={cityName} onLocate={onLocate}/>
@@ -83,6 +84,7 @@ const MapArea = ({ provider, center, places, points, ends, route, highlight, onL
         <RoutePanel travelMode={travelMode} onChangeMode={(mode) => dispatch(setTravelMode(mode))}
           legs={legs} places={points} loading={loading}/>
       </div>
+      <MapHeightHandle/>
       <MonthDesc monthList={monthList} cityName={cityName} className="is-desktop-only"/>
       <MobilePanelTabs panel={panel} onChange={onPanel}/>
     </div>

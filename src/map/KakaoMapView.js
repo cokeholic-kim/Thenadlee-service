@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './MapView.scss';
 import { fitPaddingOf } from './fitPadding';
+import useFitPoints from './useFitPoints';
 import { PIN_HEIGHT, PIN_WIDTH, pinIconUrl } from './markerIcon';
 
 const DEFAULT_LEVEL = 8;
@@ -23,6 +24,13 @@ const labelContent = (text) => {
     element.className = 'map-label';
     element.textContent = text;
     return element;
+};
+
+// 크기가 바뀌어도 보던 곳이 가운데에 남게 다시 그림
+const relayoutKeepingCenter = (map) => {
+    const center = map.getCenter();
+    map.relayout();
+    map.setCenter(center);
 };
 
 // 종류 색이 있으면 색·번호 핀, 없으면 카카오 기본 핀
@@ -84,8 +92,8 @@ const useKakaoMap = (containerRef, center, onReady, onClick) => {
     const [map, setMap] = useState(null);
     useEffect(() => {
         const created = new window.kakao.maps.Map(containerRef.current, { center: toLatLng(center), level: DEFAULT_LEVEL });
-        // 지도 영역 크기가 바뀌면(모바일 회전, 패널 열림 등) 다시 그리기
-        const observer = new ResizeObserver(() => created.relayout());
+        // 지도 영역 크기가 바뀌면(모바일 회전, 높이 조절 등) 다시 그리기
+        const observer = new ResizeObserver(() => relayoutKeepingCenter(created));
         observer.observe(containerRef.current);
         setMap(created);
         onReady?.({ panTo: (point) => created.panTo(toLatLng(point)) });
@@ -123,19 +131,16 @@ const usePopupBox = (map, position) => {
     return element;
 };
 
-// 담은 장소가 바뀌면 모두 보이게 맞춤 (한 곳이면 그 위치로 이동)
-const useFitTo = (map, points) => {
-    useEffect(() => {
-        if (!map || points.length === 0) return;
-        if (points.length === 1) {
-            map.panTo(toLatLng(points[0]));
-            return;
-        }
-        const bounds = new window.kakao.maps.LatLngBounds();
-        points.forEach((point) => bounds.extend(toLatLng(point)));
-        const { top, right, bottom, left } = fitPaddingOf(map.getNode());
-        map.setBounds(bounds, top, right, bottom, left);
-    }, [map, points]);
+// 장소가 모두 보이게 맞춤 (한 곳이면 그 위치로 이동)
+const fitTo = (map, points) => {
+    if (points.length === 1) {
+        map.panTo(toLatLng(points[0]));
+        return;
+    }
+    const bounds = new window.kakao.maps.LatLngBounds();
+    points.forEach((point) => bounds.extend(toLatLng(point)));
+    const { top, right, bottom, left } = fitPaddingOf(map.getNode());
+    map.setBounds(bounds, top, right, bottom, left);
 };
 
 /**
@@ -143,14 +148,14 @@ const useFitTo = (map, points) => {
  * onReady({ panTo }), onClick({lat,lng}), focus {lat,lng}(바뀌면 그 위치로 이동), fitTo [{lat,lng}](바뀌면 모두 보이게 맞춤),
  * highlight {lat,lng,label}(그 위치로 이동해 강조 표시), onPointClick({lat,lng,level}), popup { position, content }(지도 위 말풍선), className, style
  */
-const KakaoMapView = ({ center, markers = [], lines = [], onReady, onClick, onPointClick, popup, focus, fitTo, highlight, className, style }) => {
+const KakaoMapView = ({ center, markers = [], lines = [], onReady, onClick, onPointClick, popup, focus, fitTo: fitPoints, highlight, className, style }) => {
     const containerRef = useRef(null);
     const map = useKakaoMap(containerRef, center, onReady, onClick);
     usePointClick(map, onPointClick);
     const popupBox = usePopupBox(map, popup?.position);
     useOverlays(map, drawMarkers, markers);
     useOverlays(map, drawLines, lines);
-    useFitTo(map, fitTo || NO_POINTS);
+    useFitPoints(map && containerRef.current, fitPoints || NO_POINTS, (points) => fitTo(map, points), highlight || focus);
     useHighlight(map, highlight);
     useEffect(() => {
         if (map && focus) map.panTo(toLatLng(focus));

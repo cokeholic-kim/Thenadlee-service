@@ -3,6 +3,7 @@ import { GoogleMap, InfoWindowF, MarkerF, OverlayViewF, PolylineF } from '@react
 import { FILE_URL } from '../config/apiurl';
 import './MapView.scss';
 import { fitPaddingOf } from './fitPadding';
+import useFitPoints from './useFitPoints';
 import { PIN_HEIGHT, PIN_WIDTH, pinIconUrl } from './markerIcon';
 
 const DEFAULT_ZOOM = 12;
@@ -71,18 +72,15 @@ const usePanTo = (map, focus) => {
     }, [map, focus]);
 };
 
-// 담은 장소가 바뀌면 모두 보이게 맞춤 (한 곳이면 그 위치로 이동)
-const useFitTo = (map, points) => {
-    useEffect(() => {
-        if (!map || points.length === 0) return;
-        if (points.length === 1) {
-            map.panTo(points[0]);
-            return;
-        }
-        const bounds = new window.google.maps.LatLngBounds();
-        points.forEach((point) => bounds.extend(point));
-        map.fitBounds(bounds, fitPaddingOf(map.getDiv()));
-    }, [map, points]);
+// 장소가 모두 보이게 맞춤 (한 곳이면 그 위치로 이동)
+const fitTo = (map, points) => {
+    if (points.length === 1) {
+        map.panTo(points[0]);
+        return;
+    }
+    const bounds = new window.google.maps.LatLngBounds();
+    points.forEach((point) => bounds.extend(point));
+    map.fitBounds(bounds, fitPaddingOf(map.getDiv()));
 };
 
 // 지도를 누름: 지도에 원래 있는 가게·명소 표시면 onPlaceClick(placeId, 좌표) (Google 기본 정보 창 대신), 아니면 onClick·onPointClick(좌표)
@@ -111,9 +109,9 @@ const PlacePopupOverlay = ({ popup }) => (
  * Google 지도 (KakaoMapView 와 같은 props). markerIcon 'pin' 이면 기본 핀, 없으면 서비스 마커 이미지
  *   onPlaceClick 은 Google 만 (카카오 지도는 기본 장소 표시를 누르는 기능이 없음), popup { position, content } 지도 위 말풍선
  */
-const GoogleMapView = ({ center, markers = [], lines = [], onReady, onClick, onPlaceClick, onPointClick, popup, focus, fitTo, highlight, className, style, zoom, markerIcon }) => {
+const GoogleMapView = ({ center, markers = [], lines = [], onReady, onClick, onPlaceClick, onPointClick, popup, focus, fitTo: fitPoints, highlight, className, style, zoom, markerIcon }) => {
     const [map, setMap] = useState(null);
-    useFitTo(map, fitTo || NO_POINTS);
+    useFitPoints(map && map.getDiv(), fitPoints || NO_POINTS, (points) => fitTo(map, points), highlight || focus);
     useHighlightFocus(map, highlight);
     usePanTo(map, focus);
     const icon = markerIcon === 'pin' ? undefined : `${FILE_URL}/imgs/marker.gif`;
