@@ -37,7 +37,7 @@ const ArticleHeader = ({ data }) => {
                 {article.publishedAt && <span> · {article.publishedAt}</span>}
                 {data.canEdit && data.status === 'PUBLISHED' && <> · <Link to={`/admin/articles/${article.id}`}>고치기</Link></>}
             </p>
-            {article.coverImageUrl && <img className="article-page__cover" src={article.coverImageUrl} alt="" />}
+            {article.coverImageUrl && <img className="article-page__cover" src={article.coverImageUrl} alt={`${article.title} 대표 사진`} />}
         </div>
     );
 };

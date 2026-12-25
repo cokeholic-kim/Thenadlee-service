@@ -28,7 +28,7 @@ const SpotGrid = ({ spots }) => (
             <li key={spot.id}>
                 <Link to={mapPath(spot.cityName)}>
                     <span className="editor-spots__thumb">
-                        {spot.imageUrl ? <img src={spot.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <SpotThumbPlaceholder category={spot.category} />}
+                        {spot.imageUrl ? <img src={spot.imageUrl} alt={spot.name} loading="lazy" referrerPolicy="no-referrer" /> : <SpotThumbPlaceholder category={spot.category} />}
                     </span>
                     <strong>{spot.name}</strong>
                     <span>{spot.cityDisplayName}{spot.category && ` · ${categoryIcon(spot.category)} ${categoryLabel(spot.category)}`}</span>

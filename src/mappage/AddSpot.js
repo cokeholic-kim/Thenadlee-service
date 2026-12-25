@@ -50,7 +50,7 @@ const useAddSpot = (spot) => {
 // 사진은 이름 버튼과 같은 동작이라 키보드·읽기 도구에서는 건너뜀
 const SpotPhoto = ({ spot, onOpen }) => (
     <button type="button" className="spot-card__photo" onClick={() => onOpen(spot)} tabIndex={-1} aria-hidden="true">
-        {spot.imageUrl ? <img src={spot.imageUrl} referrerPolicy="no-referrer" alt="" loading="lazy"/> : <SpotThumbPlaceholder category={spot.category}/>}
+        {spot.imageUrl ? <img src={spot.imageUrl} referrerPolicy="no-referrer" alt={spot.spotName} loading="lazy"/> : <SpotThumbPlaceholder category={spot.category}/>}
     </button>
 );
 

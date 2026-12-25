@@ -17,7 +17,7 @@ const ExploreCard = ({ item }) => (
     <li className="explore-card">
         <Link to={`/itinerary/${item.id}`}>
             <div className="explore-card__thumb">
-                {item.thumbnailUrl ? <img src={item.thumbnailUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <SpotThumbPlaceholder />}
+                {item.thumbnailUrl ? <img src={item.thumbnailUrl} alt={`${item.title} 대표 사진`} loading="lazy" referrerPolicy="no-referrer" /> : <SpotThumbPlaceholder />}
                 <div className="explore-card__badges">
                     {item.isFeatured && <span className="is-featured">운영진 추천</span>}
                     {item.hasVideo && <span className="is-video">▶ 영상</span>}

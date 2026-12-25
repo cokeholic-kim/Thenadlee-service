@@ -9,7 +9,7 @@ import { startItineraryPath, toParagraphs } from './articlePaths';
 const ItineraryCard = ({ itinerary, note }) => (
     <aside className="article-itinerary">
         <div className="article-itinerary__thumb">
-            {itinerary.imageUrl ? <img src={itinerary.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <SpotThumbPlaceholder />}
+            {itinerary.imageUrl ? <img src={itinerary.imageUrl} alt={`${itinerary.title} 대표 사진`} loading="lazy" referrerPolicy="no-referrer" /> : <SpotThumbPlaceholder />}
         </div>
         <div className="article-itinerary__body">
             <span className="article-itinerary__label">추천 일정</span>

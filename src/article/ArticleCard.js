@@ -7,7 +7,7 @@ const ArticleCard = ({ article }) => (
     <li className="article-card">
         <Link to={articlePath(article.id)}>
             <div className="article-card__cover">
-                {article.coverImageUrl ? <img src={article.coverImageUrl} alt="" loading="lazy" /> : <span aria-hidden="true">📖</span>}
+                {article.coverImageUrl ? <img src={article.coverImageUrl} alt={`${article.title} 대표 사진`} loading="lazy" /> : <span aria-hidden="true">📖</span>}
             </div>
             <div className="article-card__body">
                 <span className="article-card__city">{article.cityDisplayName || article.cityName}</span>

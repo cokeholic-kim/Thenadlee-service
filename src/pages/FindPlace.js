@@ -7,7 +7,7 @@ import './FindPlace.scss' ;
 const CityCard = ({ city }) => (
     <article className='city-card'>
         <Link to={`/map/${city.name}`} className='city-card__image' tabIndex={-1} aria-hidden='true'>
-            {city.titleImageUrl && <img src={city.titleImageUrl} alt='' loading='lazy' />}
+            {city.titleImageUrl && <img src={city.titleImageUrl} alt={`${city.displayName} 여행지 사진`} loading='lazy' />}
         </Link>
         <div className='city-card__body'>
             <h3 className='city-card__name'>{city.name}</h3>
