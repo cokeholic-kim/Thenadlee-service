@@ -2,12 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PROMOTIONS } from './mainContent';
 import useFeaturedArticles from './useFeaturedArticles';
+import { activePromotions } from './promotionPeriod';
+import { trackEvent } from '../analytics/analytics';
 import './PromoBanner.scss';
 
 const SLIDE_MILLIS = 6000;
-
-const isActive = (promotion, today) =>
-    (!promotion.startDate || promotion.startDate <= today) && (!promotion.endDate || today <= promotion.endDate);
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -24,17 +23,18 @@ const useAutoSlide = (count, paused) => {
 
 // 사이트 안 주소는 Link, #places 는 여행지 목록으로 스크롤, 외부(제휴) 주소는 새 창 + 광고 링크 표시
 const PromoLink = ({ promotion, onScroll }) => {
+    const track = () => trackEvent('banner_click', { banner: promotion.id });
     if (promotion.url) {
-        return <a className='promoBanner__link' href={promotion.url} target='_blank'
+        return <a className='promoBanner__link' href={promotion.url} target='_blank' onClick={track}
             rel={promotion.sponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}>{promotion.linkLabel}</a>;
     }
     if (promotion.path?.startsWith('#')) {
-        return <a className='promoBanner__link' href={promotion.path} onClick={onScroll}>{promotion.linkLabel}</a>;
+        return <a className='promoBanner__link' href={promotion.path} onClick={(e) => { track(); onScroll(e); }}>{promotion.linkLabel}</a>;
     }
-    return <Link className='promoBanner__link' to={promotion.path}>{promotion.linkLabel}</Link>;
+    return <Link className='promoBanner__link' to={promotion.path} onClick={track}>{promotion.linkLabel}</Link>;
 };
 
-// 매거진 글 배너는 표지 사진을 배경으로 (글씨가 보이게 어둡게 덮음)
+// 매거진 글 배너는 표지(없으면 글 속) 사진을 배경으로 (글씨가 보이게 어둡게 덮음)
 const slideStyle = (promotion) => (promotion.image ? { backgroundImage: `linear-gradient(90deg, rgb(0 0 0 / 70%), rgb(0 0 0 / 25%)), url("${promotion.image}")` } : undefined);
 
 const Slide = ({ promotion, active, onScroll }) => (
@@ -43,6 +43,7 @@ const Slide = ({ promotion, active, onScroll }) => (
         <h2>{promotion.title}</h2>
         <p>{promotion.description}</p>
         {active && <PromoLink promotion={promotion} onScroll={onScroll} />}
+        {promotion.image && promotion.imageCredit && <small className='promoBanner__credit'>사진 {promotion.imageCredit}</small>}
     </li>
 );
 
@@ -55,10 +56,10 @@ const Dots = ({ count, index, onSelect }) => (
     </div>
 );
 
-// 메인 배너: 관리자가 고른 매거진 글(먼저) + 서비스 기능 소개·계절 기획전·제휴(항공권·관광 홍보) 배너를 돌아가며 보여 줌
+// 메인 배너: 관리자가 고른 매거진 글(먼저) + 계절 기획전·서비스 소개·제휴(항공권·관광 홍보) 배너를 돌아가며 보여 줌
 const PromoBanner = ({ onScroll }) => {
     const articles = useFeaturedArticles();
-    const promotions = useMemo(() => [...articles, ...PROMOTIONS.filter((item) => isActive(item, new Date().toISOString().slice(0, 10)))], [articles]);
+    const promotions = useMemo(() => [...articles, ...activePromotions(PROMOTIONS)], [articles]);
     const [paused, setPaused] = useState(false);
     const [index, setIndex] = useAutoSlide(promotions.length, paused);
     if (promotions.length === 0) return null;

@@ -40,12 +40,6 @@ export const STEPS = [
 ];
 
 /**
- * 메인 배너 (위에서부터 차례로 돌아가며 보여 줌)
- *   path: 사이트 안 주소 / url: 외부 주소(새 창)
- *   startDate·endDate (YYYY-MM-DD, 선택): 이 기간에만 노출 → 계절 기획전·제휴 홍보에 사용
- *   sponsored: true 이면 "광고" 표시 + 검색엔진에 광고 링크로 알림 (항공권·관광 홍보 등 제휴 배너)
- */
-/**
  * 지도 화면 왼쪽의 제휴 버튼 (예: 항공권 예약). url 을 넣어야 보이고, 새 창으로 열리며 "광고" 표시
  *   image: /file/imgs 아래 파일 이름, label: 화면 낭독기·이미지 설명
  */
@@ -55,42 +49,37 @@ export const MAP_PARTNER = {
     image: 'kyowon.png',
 };
 
+/**
+ * 메인 배너 (위에서부터 차례로 돌아가며 보여 줌)
+ *   path: 사이트 안 주소 / url: 외부 주소(새 창)
+ *   startDate·endDate (YYYY-MM-DD 한국 날짜, 선택): 이 기간에만 노출 → 계절 기획전·제휴 홍보에 사용
+ *   매거진 글 배너(관리자 지정)가 먼저 나오고 그 뒤에 이어짐. 모두 합쳐 5장 이하로 유지 (많으면 뒤쪽은 거의 보이지 않음)
+ *   sponsored: true 이면 "광고" 표시 + 검색엔진에 광고 링크로 알림 (항공권·관광 홍보 등 제휴 배너)
+ */
 export const PROMOTIONS = [
-    // 서울 여행 기획: 외국인(한국 문화 체험) / 국내(서울 근교 당일치기) 공개 일정 모음으로
     {
-        id: 'seoul-culture', theme: 'navy', label: 'Seoul · 서울 여행',
+        id: 'new-year-sunrise', theme: 'navy', label: '새해 해돋이', endDate: '2027-01-01',
+        title: '새해 첫 해돋이, 정동진 새벽 동선부터 짜 두세요',
+        description: '안목해변 커피거리와 초당순두부, 다음 날 정동진 해돋이까지. 강릉 1박 2일 코스를 그대로 가져가 고쳐 쓰세요.',
+        linkLabel: '강릉 해돋이 코스 보기', path: '/articles/5',
+    },
+    {
+        id: 'settle', theme: 'orange', label: '정산 계산기',
+        title: '여행 경비, 로그인 없이 바로 나눠요',
+        description: '쓴 돈만 적으면 누가 누구에게 얼마를 보낼지 바로 계산돼요. 해외에서 쓴 돈도 원화로 함께 정산하고 카카오톡으로 보내세요.',
+        linkLabel: '바로 계산하기', path: '/settle',
+    },
+    // 봄부터 다시 노출. 서울 공개 일정 모음: 외국인(한국 문화 체험) / 국내(서울 근교 당일치기)
+    {
+        id: 'seoul-culture', theme: 'navy', label: 'Seoul · 서울 여행', startDate: '2027-03-01',
         title: '한복 입고 고궁 산책부터 시장 먹방까지, 서울 문화 체험 일정',
         description: 'Korean culture trips in Seoul — palaces in hanbok, hanok alleys and street food. 바로 가져가서 내 일정으로 고쳐 쓰세요.',
         linkLabel: '서울 일정 보기 · See itineraries', path: '/explore?city=Seoul',
     },
     {
-        id: 'seoul-daytrip', theme: 'teal', label: '서울 근교',
+        id: 'seoul-daytrip', theme: 'teal', label: '서울 근교', startDate: '2027-03-01',
         title: '이번 주말 어디 가지? 서울 근교 당일치기 코스',
         description: '가평·양평·파주·수원까지, 차로 1~2시간 거리 명소를 하루 동선으로 묶었어요. "이 일정으로 시작하기"로 바로 내 일정에.',
         linkLabel: '근교 코스 보기', path: '/explore?city=Seoul',
-    },
-    {
-        id: 'group-plan', theme: 'teal', label: '모임 기능',
-        title: '친구랑 여행 가요? 모임으로 함께 정해요',
-        description: '여행지·날짜 투표, 가고 싶은 곳 제안, 준비물 체크리스트와 예산까지 한 화면에서.',
-        linkLabel: '모임 만들기', path: '/groups',
-    },
-    {
-        id: 'settle-album', theme: 'orange', label: '여행 후',
-        title: '돌아와서도 깔끔하게, 정산과 추억 정리',
-        description: '쓴 돈을 적으면 보낼 금액이 바로 계산되고, 사진은 일차별 앨범과 요약 카드로 남아요.',
-        linkLabel: '내 모임 보기', path: '/groups',
-    },
-    {
-        id: 'editor-recruit', theme: 'purple', label: '에디터 모집',
-        title: '내가 아는 여행지, 에디터가 되어 소개해 주세요',
-        description: '여행지 소개와 추천 장소·사진·여행기를 함께 다듬을 에디터를 모집해요. 고객 문의로 지원하면 답변으로 안내해 드려요.',
-        linkLabel: '에디터 지원하기', path: '/inquiries?topic=editor',
-    },
-    {
-        id: 'winter-sunrise', theme: 'navy', label: '이달의 여행', startDate: '2026-12-01', endDate: '2027-01-15',
-        title: '새해 첫 해돋이, 동선부터 미리 짜 두세요',
-        description: '해돋이 명소와 근처 맛집·카페를 담아 새벽 동선을 미리 그려 보세요.',
-        linkLabel: '여행지 고르기', path: '#places',
     },
 ];

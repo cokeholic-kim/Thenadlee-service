@@ -216,7 +216,10 @@ function cityJsonLd(city, url, image) {
     };
 }
 
-function homePage(siteUrl, cities) {
+const articleLinks = (articles) => articles.map((article) => `<li><a href="/articles/${article.id}">${escapeHtml(article.title)}</a> ${escapeHtml(article.summary || '')}</li>`).join('');
+
+// 첫 화면: 여행지 + 매거진 최신 글 링크 (검색 로봇이 첫 화면에서 글까지 바로 찾아가도록)
+function homePage(siteUrl, cities, articles) {
     const links = cities.map((city) => {
         const cityName = cityLabel(city);
         return `<li><a href="/map/${encodeURIComponent(city.name)}">${escapeHtml(seo.cityTitle.replaceAll('{city}', cityName))}</a> ${escapeHtml(city.displayName || '')}</li>`;
@@ -224,7 +227,9 @@ function homePage(siteUrl, cities) {
     return {
         file: 'index.html', url: `${siteUrl}/`, title: seo.defaultTitle, description: seo.defaultDescription,
         jsonLd: { '@context': structured.CONTEXT, ...structured.organization(siteUrl) },
-        body: `<main class="prerender"><h1>${escapeHtml(seo.defaultTitle)}</h1><p>${escapeHtml(seo.defaultDescription)}</p><h2>여행지</h2><ul>${links}</ul></main>`,
+        body: `<main class="prerender"><h1>${escapeHtml(seo.defaultTitle)}</h1><p>${escapeHtml(seo.defaultDescription)}</p><h2>여행지</h2><ul>${links}</ul>`
+            + `${articles.length > 0 ? `<h2><a href="${seo.pages.articles.path}">나들이 매거진</a></h2><ul>${articleLinks(articles)}</ul>` : ''}`
+            + `<p><a href="${seo.pages.explore.path}">${escapeHtml(seo.pages.explore.title)}</a></p></main>`,
     };
 }
 
@@ -271,7 +276,7 @@ async function loadArticles(apiUrl) {
 
 function articlesListPage(siteUrl, page, articles) {
     const base = policyPage(siteUrl, page);
-    const links = articles.map((article) => `<li><a href="/articles/${article.id}">${escapeHtml(article.title)}</a> ${escapeHtml(article.summary || '')}</li>`).join('');
+    const links = articleLinks(articles);
     const items = articles.map((article) => ({ name: article.title, url: `${siteUrl}/articles/${article.id}` }));
     return { ...base, jsonLd: [...structured.linkList(page.title, base.url, items), ...base.jsonLd], body: base.body.replace('</main>', `${links ? `<ul>${links}</ul>` : ''}</main>`) };
 }
@@ -315,7 +320,7 @@ async function main() {
     const categoryPages = cities.flatMap((city) => categoryGroups(city).map((group) => categoryPage(siteUrl, city, group)));
     const fixedPages = Object.values(seo.pages).map((page) => fixedPage(siteUrl, page, editors, articles));
     const guidePages = cities.flatMap((city) => guideMonths(city).map((info) => guidePage(siteUrl, city, info)));
-    const pages = [homePage(siteUrl, cities), ...cities.map((city) => cityPage(siteUrl, city)), ...categoryPages, ...guidePages, ...fixedPages, ...editors.map((editor) => editorPage(siteUrl, editor))];
+    const pages = [homePage(siteUrl, cities, articles), ...cities.map((city) => cityPage(siteUrl, city)), ...categoryPages, ...guidePages, ...fixedPages, ...editors.map((editor) => editorPage(siteUrl, editor))];
     pages.forEach((page) => {
         const target = path.join(OUT_DIR, page.file);
         fs.mkdirSync(path.dirname(target), { recursive: true });

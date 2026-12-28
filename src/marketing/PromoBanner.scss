@@ -8,7 +8,7 @@ $promo-purple: linear-gradient(120deg, #4c1d95 0%, #7c4dce 100%);
     word-break: keep-all;
     overflow: hidden;
     max-width: 1180px;
-    margin: 0 auto 56px;
+    margin: 40px auto 0;
     border-radius: 20px;
 
     &__track {
@@ -20,6 +20,7 @@ $promo-purple: linear-gradient(120deg, #4c1d95 0%, #7c4dce 100%);
     }
 
     &__slide {
+        position: relative;
         flex: 0 0 100%;
         min-height: 200px;
         padding: 36px 48px 48px;
@@ -67,6 +68,14 @@ $promo-purple: linear-gradient(120deg, #4c1d95 0%, #7c4dce 100%);
         text-decoration: none;
     }
 
+    &__credit {
+        position: absolute;
+        bottom: 16px;
+        left: 48px;
+        font-size: 11px;
+        opacity: 0.75;
+    }
+
     &__dots {
         position: absolute;
         right: 24px;
@@ -94,7 +103,7 @@ $promo-purple: linear-gradient(120deg, #4c1d95 0%, #7c4dce 100%);
 
 @media screen and (max-width: 1212px) {
     .promoBanner {
-        margin: 0 16px 48px;
+        margin: 32px 16px 0;
     }
 }
 
@@ -105,6 +114,10 @@ $promo-purple: linear-gradient(120deg, #4c1d95 0%, #7c4dce 100%);
         h2 {
             font-size: 21px;
         }
+    }
+
+    .promoBanner__credit {
+        left: 24px;
     }
 }
 

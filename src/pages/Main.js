@@ -35,8 +35,8 @@ function Main(){
         <div>
             <Header moveto={moveto}/>
             <MainTop moveto={moveto}/>
-            <MainFeatures/>
             <PromoBanner onScroll={moveto}/>
+            <MainFeatures/>
             <FindPlace/>
             <AdSenseUnit slot={ADSENSE_SLOTS.main}/>
             <Footer/>
