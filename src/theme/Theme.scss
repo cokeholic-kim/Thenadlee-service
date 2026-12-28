@@ -1,0 +1,332 @@
+// 계절 테마 모음 (/themes/winter)
+.theme-page {
+    max-width: 960px;
+    margin: 24px auto 80px;
+    padding: 0 16px;
+    text-align: left;
+    color: var(--color-text);
+    word-break: keep-all;
+}
+
+.theme-page__missing {
+    padding-top: 40px;
+    color: var(--color-sub);
+
+    a {
+        color: var(--color-secondary-strong);
+    }
+}
+
+// 대표 사진 위에 제목·바로가기 (글씨가 보이게 사진을 어둡게 덮음)
+.theme-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 340px;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--color-secondary-strong);
+    color: #fff;
+
+    > img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &::after {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(0deg, rgb(8 24 40 / 88%), rgb(8 24 40 / 35%));
+        content: '';
+    }
+
+    > small {
+        position: absolute;
+        z-index: 1;
+        top: 10px;
+        right: 14px;
+        font-size: 11px;
+        opacity: 0.85;
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding: 0 16px;
+            border-radius: 999px;
+            background: #fff;
+            color: var(--color-text);
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+    }
+}
+
+.theme-hero__text {
+    position: relative;
+    z-index: 1;
+    padding: 28px;
+
+    h1 {
+        margin: 0 0 10px;
+        font-size: 32px;
+    }
+
+    p {
+        max-width: 620px;
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+    .theme-hero__eyebrow {
+        margin-bottom: 6px;
+        font-size: 14px;
+        font-weight: 700;
+    }
+}
+
+// 바로가기로 내려올 때 위에 고정된 헤더에 제목이 가려지지 않게
+.theme-section {
+    margin-top: 48px;
+    scroll-margin-top: 100px;
+
+    h2 {
+        margin: 0 0 10px;
+        font-size: 24px;
+    }
+}
+
+.theme-section__intro {
+    margin: 0;
+    color: var(--color-sub);
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.theme-section__note {
+    margin: 10px 0 0;
+    color: var(--color-sub);
+    font-size: 13px;
+}
+
+.theme-place {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-line);
+
+    h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+
+        span {
+            margin-right: 4px;
+            color: var(--color-secondary-strong);
+        }
+    }
+
+    .article-itinerary {
+        margin: 16px 0 0;
+    }
+}
+
+.theme-place__text {
+    margin: 0 0 16px;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.theme-place__loading {
+    color: var(--color-sub);
+    font-size: 14px;
+}
+
+.theme-place__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 16px 0 0;
+
+    a {
+        color: var(--color-secondary-strong);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+}
+
+.theme-spots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.theme-spot {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: #fff;
+}
+
+.theme-spot__thumb {
+    aspect-ratio: 4 / 3;
+    background: var(--color-surface);
+
+    img,
+    .spot-thumb-placeholder {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.theme-spot__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 12px 14px 14px;
+
+    h4 {
+        margin: 0 0 6px;
+        font-size: 15px;
+    }
+
+    p {
+        display: -webkit-box;
+        overflow: hidden;
+        margin: 0 0 12px;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        color: var(--color-sub);
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        margin-top: auto;
+        border: 1px solid var(--color-primary-strong);
+        border-radius: 999px;
+        color: var(--color-primary-strong);
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+}
+
+.theme-festivals {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--color-line);
+    }
+
+    li > div:nth-child(2) {
+        display: flex;
+        flex: 1 1 260px;
+        flex-direction: column;
+        gap: 2px;
+
+        span {
+            color: var(--color-sub);
+            font-size: 14px;
+        }
+    }
+}
+
+.theme-festivals__status {
+    min-width: 40px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-sub);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+
+    &.is-open {
+        background: var(--color-primary-soft);
+        color: var(--color-primary-strong);
+    }
+}
+
+.theme-festivals__links,
+.theme-page__more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+
+    a {
+        color: var(--color-secondary-strong);
+        font-size: 14px;
+    }
+}
+
+.theme-page__more {
+    margin-top: 40px;
+}
+
+// 휴대폰: 장소는 사진 왼쪽·글 오른쪽 가로 카드로
+@media (max-width: 600px) {
+    .theme-page {
+        margin-top: 12px;
+    }
+
+    .theme-hero__text {
+        padding: 48px 18px 20px;
+
+        h1 {
+            font-size: 26px;
+        }
+    }
+
+    .theme-spots {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .theme-spot {
+        flex-direction: row;
+    }
+
+    .theme-spot__thumb {
+        flex: 0 0 112px;
+        aspect-ratio: auto;
+    }
+
+    .theme-spot__body {
+        min-width: 0;
+        padding: 10px 12px;
+
+        p {
+            margin-bottom: 8px;
+            -webkit-line-clamp: 2;
+        }
+    }
+}

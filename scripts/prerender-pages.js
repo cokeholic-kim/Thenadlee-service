@@ -3,7 +3,7 @@
  *   검색 로봇(네이버·다음)과 링크 미리보기(카카오톡 등)는 JavaScript 를 거의 실행하지 않아 SPA 의 빈 index.html 만 보므로,
  *   페이지마다 제목·설명·대표 주소·대표 사진·구조화 데이터·본문 요약을 넣어 둠 (React 가 뜨면 본문은 실제 화면으로 바뀜)
  *   제공은 root/.htaccess 가 담당 (/ → prerender/index.html, /map/도시 → prerender/map/도시.html, /spots/도시/종류·태그 → prerender/spots/도시/종류·태그.html,
- *   /editors/번호 → prerender/editors/번호.html)
+ *   /editors/번호 → prerender/editors/번호.html, /themes/테마 → prerender/themes/테마.html)
  *   미리 만들지 않은 화면이 받는 기본 index.html 은 대표 주소(canonical)를 빼 둠 (첫 화면 주소로 남아 있으면 검색엔진이 중복으로 봄, 화면이 뜨면 주소별로 넣음)
  * 데이터는 운영 API(/back/cities, /back/place/spot/{도시})에서 받고, 받지 못하면 seo.json 의 도시 이름으로 제목·설명만 만듦
  */
@@ -12,6 +12,8 @@ const path = require('path');
 const seo = require('../src/seo/seo.json');
 const { BUILD_DIR, resolveSiteUrl } = require('./site-url');
 const structured = require('./structured-data');
+const { escapeHtml, summary } = require('./html-text');
+const { themePages, themeLinkItems, guideThemeLinks } = require('./theme-pages');
 
 const OUT_DIR = path.join(BUILD_DIR, 'prerender');
 const API_TIMEOUT_MS = 10000;
@@ -21,11 +23,6 @@ const DETAIL_SUMMARY_LENGTH = 240;
 const GUIDE_SPOT_COUNT = 8;
 const PRERENDER_STYLE = '<style>.prerender{max-width:760px;margin:40px auto;padding:0 16px;color:#333;line-height:1.7;font-family:sans-serif}.prerender li{margin:6px 0}</style>';
 
-const escapeHtml = (text) => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const summary = (text, length) => {
-    const clean = String(text || '').replace(/\s+/g, ' ').trim();
-    return clean.length > length ? `${clean.slice(0, length)}…` : clean;
-};
 const absolute = (siteUrl, url) => (!url ? '' : /^https?:\/\//.test(url) ? url : `${siteUrl}${url}`);
 
 async function fetchBody(url) {
@@ -124,6 +121,7 @@ function guidePage(siteUrl, city, info) {
     const spots = seasonalSpots(city.spots, info.month, GUIDE_SPOT_COUNT, city.name)
         .map((spot) => `<li><strong>${escapeHtml(spot.spotName)}</strong> ${escapeHtml(summary(spot.description, DETAIL_SUMMARY_LENGTH))}</li>`).join('');
     const change = temperatureChange(city.months || [], info.month);
+    const themes = guideThemeLinks(city.name, info.month);
     const lines = escapeHtml(info.description).split('\n').join('<br>') + (change ? `<br>${escapeHtml(change)}` : '');
     return {
         file: `guide/${city.name}/${info.month}.html`, url, title: `${fillGuide(seo.guideTitle, cityName, info)} | ${seo.siteName}`,
@@ -131,6 +129,7 @@ function guidePage(siteUrl, city, info) {
         jsonLd: guideJsonLd(siteUrl, city, info, url),
         body: `<main class="prerender"><h1>${escapeHtml(cityName)} ${info.month}월 여행</h1><p>${months}</p><h2>${info.month}월 날씨·옷차림·축제</h2><p>${lines}</p>`
             + (spots ? `<h2>${info.month}월에 가 볼 만한 ${escapeHtml(cityName)} 장소</h2><ul>${spots}</ul>` : '')
+            + (themes ? `<h2>함께 보면 좋은 여행지 모음</h2><ul>${themes}</ul>` : '')
             + `<p><a href="/map/${encodeURIComponent(city.name)}">${escapeHtml(cityName)} ${info.month}월 일정 만들기</a></p></main>`,
     };
 }
@@ -221,7 +220,7 @@ function cityJsonLd(city, url, image) {
 
 const articleLinks = (articles) => articles.map((article) => `<li><a href="/articles/${article.id}">${escapeHtml(article.title)}</a> ${escapeHtml(article.summary || '')}</li>`).join('');
 
-// 첫 화면: 여행지 + 매거진 최신 글 링크 (검색 로봇이 첫 화면에서 글까지 바로 찾아가도록)
+// 첫 화면: 여행지 + 계절 테마 모음 + 매거진 최신 글 링크 (검색 로봇이 첫 화면에서 바로 찾아가도록)
 function homePage(siteUrl, cities, articles) {
     const links = cities.map((city) => {
         const cityName = cityLabel(city);
@@ -230,7 +229,7 @@ function homePage(siteUrl, cities, articles) {
     return {
         file: 'index.html', url: `${siteUrl}/`, title: seo.defaultTitle, description: seo.defaultDescription,
         jsonLd: { '@context': structured.CONTEXT, ...structured.organization(siteUrl) },
-        body: `<main class="prerender"><h1>${escapeHtml(seo.defaultTitle)}</h1><p>${escapeHtml(seo.defaultDescription)}</p><h2>여행지</h2><ul>${links}</ul>`
+        body: `<main class="prerender"><h1>${escapeHtml(seo.defaultTitle)}</h1><p>${escapeHtml(seo.defaultDescription)}</p><h2>여행지</h2><ul>${links}</ul><h2>테마 여행</h2><ul>${themeLinkItems()}</ul>`
             + `${articles.length > 0 ? `<h2><a href="${seo.pages.articles.path}">나들이 매거진</a></h2><ul>${articleLinks(articles)}</ul>` : ''}`
             + `<p><a href="${seo.pages.explore.path}">${escapeHtml(seo.pages.explore.title)}</a></p></main>`,
     };
@@ -323,7 +322,7 @@ async function main() {
     const categoryPages = cities.flatMap((city) => categoryGroups(city).map((group) => categoryPage(siteUrl, city, group)));
     const fixedPages = Object.values(seo.pages).map((page) => fixedPage(siteUrl, page, editors, articles));
     const guidePages = cities.flatMap((city) => guideMonths(city).map((info) => guidePage(siteUrl, city, info)));
-    const pages = [homePage(siteUrl, cities, articles), ...cities.map((city) => cityPage(siteUrl, city)), ...categoryPages, ...guidePages, ...fixedPages, ...editors.map((editor) => editorPage(siteUrl, editor))];
+    const pages = [homePage(siteUrl, cities, articles), ...cities.map((city) => cityPage(siteUrl, city)), ...categoryPages, ...guidePages, ...themePages(siteUrl, cities, articles), ...fixedPages, ...editors.map((editor) => editorPage(siteUrl, editor))];
     pages.forEach((page) => {
         const target = path.join(OUT_DIR, page.file);
         fs.mkdirSync(path.dirname(target), { recursive: true });

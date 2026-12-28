@@ -33,6 +33,7 @@ const AdminTags = lazy(() => import('./admin/AdminTags'));
 const AdminActivity = lazy(() => import('./admin/AdminActivity'));
 const EditorListPage = lazy(() => import('./editor/EditorListPage'));
 const CityGuidePage = lazy(() => import('./guide/CityGuidePage'));
+const ThemePage = lazy(() => import('./theme/ThemePage'));
 const EditorProfilePage = lazy(() => import('./editor/EditorProfilePage'));
 const AdminEditorProfile = lazy(() => import('./admin/AdminEditorProfile'));
 const AdminArticles = lazy(() => import('./admin/AdminArticles'));
@@ -74,6 +75,7 @@ function App() {
           <Route path="/admin/activity" element={<AdminActivity/>}/>
           <Route path="/editors" element={<EditorListPage/>}/>
           <Route path="/guide/:city/:month" element={<CityGuidePage/>}/>
+          <Route path="/themes/:theme" element={<ThemePage/>}/>
           <Route path="/editors/:id" element={<EditorProfilePage/>}/>
           <Route path="/admin/profile" element={<AdminEditorProfile/>}/>
           <Route path="/admin/inquiries" element={<AdminInquiries/>}/>

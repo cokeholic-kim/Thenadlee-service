@@ -28,6 +28,9 @@ export const articlePageMeta = (data) => ({
     noindex: data.status !== 'PUBLISHED',
 });
 
+// 계절 테마 모음 /themes/winter: 문구는 theme/themes.json
+export const themePageMeta = (theme) => ({ title: theme.title, description: theme.description, path: `/themes/${theme.key}` });
+
 // 지도 페이지 도시 이름 (URL 은 영문, 화면·검색 노출은 한글)
 export const CITY_NAMES = seo.cityNames;
 

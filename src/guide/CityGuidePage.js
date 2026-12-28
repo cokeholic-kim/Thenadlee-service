@@ -13,6 +13,7 @@ import { MONTHS, guideMonths, guidePath, parseMonth } from './guidePaths';
 import { seasonalSpots, temperatureChange } from './guideContent';
 import useCityArticles from '../article/useCityArticles';
 import ArticleCard from '../article/ArticleCard';
+import SeasonThemeLinks from '../theme/SeasonThemeLinks';
 import '../article/Article.scss';
 import '../community/SpotMedia.scss';
 import './CityGuide.scss';
@@ -100,6 +101,7 @@ const GuideBody = ({ cityName, month, guide, info }) => {
         <>
             <GuideIntro label={label} cityName={cityName} month={month} guide={guide} info={info} />
             <Link className="city-guide__cta" to={`/map/${encodeURIComponent(cityName)}`} onClick={() => trackEvent('guide_cta', { city: cityName, month })}>{label} {month}월 일정 만들기 →</Link>
+            <SeasonThemeLinks month={month} cityName={cityName} />
             <FestivalSection label={label} month={month} videos={festivalVideos} />
             <SpotSection label={label} cityName={cityName} month={month} spots={guide.spots} />
             <ArticleSection label={label} articles={articles} />

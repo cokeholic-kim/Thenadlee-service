@@ -55,6 +55,12 @@ const planSpots = async (plan, spots, cityName) => {
     return byId;
 };
 
+// 불러온 뒤 안내: 테마 모음에서 고른 장소는 이어서 담도록, 공유 링크는 고쳐 쓰도록
+const planMessage = (plan, dropped) => {
+    if (plan.fromTheme && dropped === 0) return '고른 장소를 1일차에 담았어요. 추천 장소를 더 담아 일정을 완성해 보세요.';
+    return `공유받은 일정을 불러왔어요.${dropped > 0 ? ` ${dropped}곳은 더 이상 볼 수 없어 뺐어요.` : ''} 고쳐서 저장하거나 다시 공유해 보세요.`;
+};
+
 const loadPlan = async (dispatch, plan, spots, cityName, isCancelled) => {
     const byId = await planSpots(plan, spots, cityName);
     if (isCancelled()) return;
@@ -62,8 +68,8 @@ const loadPlan = async (dispatch, plan, spots, cityName, isCancelled) => {
     const dropped = plan.dayIds.flat().length - days.flat().length;
     dispatch(setItineraryInfo({ dayStartTimes: plan.dayStartTimes, stayMinutes: plan.stayMinutes, ...(plan.travelMode ? { travelMode: plan.travelMode } : {}) }));
     dispatch(loadDays(days));
-    trackEvent('open_plan_link', { day_count: days.length, spot_count: days.flat().length });
-    toast(`공유받은 일정을 불러왔어요.${dropped > 0 ? ` ${dropped}곳은 더 이상 볼 수 없어 뺐어요.` : ''} 고쳐서 저장하거나 다시 공유해 보세요.`);
+    if (!plan.fromTheme) trackEvent('open_plan_link', { day_count: days.length, spot_count: days.flat().length });
+    toast(planMessage(plan, dropped));
 };
 
 const loadSaved = (dispatch, itineraryId, isCancelled) => fetchItinerary(itineraryId)

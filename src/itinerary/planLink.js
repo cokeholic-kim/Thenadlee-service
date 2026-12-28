@@ -5,6 +5,7 @@ import { TRAVEL_MODES } from '../route/travelModes';
 //   /map/{여행지}?plan=60-120.62.65_71-60.64&mode=TRANSIT&start=10:00_09:30
 //   plan: 일차는 "_", 장소는 ".", 머무는 시간을 정했으면 "번호-분" / start: 일차별 출발 시각(정하지 않은 일차는 빈칸)
 //   장소 번호·시간만 담고 메모·제목·개인 정보는 담지 않음
+//   &from=theme: 테마 모음 페이지에서 고른 장소 (공유받은 일정과 안내 문구만 다름)
 const DAY_SEPARATOR = '_';
 const SPOT_SEPARATOR = '.';
 const STAY_SEPARATOR = '-';
@@ -13,6 +14,7 @@ const MAX_SPOTS_PER_DAY = 25;
 const MAX_STAY_MINUTES = 720;
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const ID_PATTERN = /^\d{1,12}$/;
+const THEME_SOURCE = 'theme';
 
 const encodeSpot = (spot, stayMinutes) => (stayMinutes[spot.id] ? `${spot.id}${STAY_SEPARATOR}${stayMinutes[spot.id]}` : String(spot.id));
 
@@ -32,12 +34,15 @@ export const planUrl = (cityName, state) => {
     return query ? `${siteOrigin()}/map/${encodeURIComponent(cityName)}?${query}` : null;
 };
 
+/** 테마 모음의 "지도에 담기": 그 장소를 1일차에 담은 채 지도를 엶 */
+export const themeSpotPath = (cityName, spotId) => `/map/${encodeURIComponent(cityName)}?plan=${spotId}&from=${THEME_SOURCE}`;
+
 const decodeDay = (text) => (text ? text.split(SPOT_SEPARATOR).slice(0, MAX_SPOTS_PER_DAY) : [])
     .map((token) => token.split(STAY_SEPARATOR))
     .filter(([id]) => ID_PATTERN.test(id))
     .map(([id, stay]) => ({ id: Number(id), stay: Number(stay) > 0 && Number(stay) <= MAX_STAY_MINUTES ? Number(stay) : null }));
 
-/** 주소 조건 → { dayIds: [[번호]], stayMinutes: { 번호: 분 }, dayStartTimes, travelMode } 또는 null (형식이 틀리면) */
+/** 주소 조건 → { dayIds: [[번호]], stayMinutes: { 번호: 분 }, dayStartTimes, travelMode, fromTheme } 또는 null (형식이 틀리면) */
 export const decodePlan = (searchParams) => {
     const text = searchParams.get('plan');
     if (!text) return null;
@@ -51,5 +56,6 @@ export const decodePlan = (searchParams) => {
         stayMinutes,
         dayStartTimes: days.map((_, index) => (TIME_PATTERN.test(starts[index] || '') ? starts[index] : null)),
         travelMode: TRAVEL_MODES.some((option) => option.value === mode) ? mode : null,
+        fromTheme: searchParams.get('from') === THEME_SOURCE,
     };
 };

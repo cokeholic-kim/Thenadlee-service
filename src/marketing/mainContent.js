@@ -54,6 +54,7 @@ export const MAP_PARTNER = {
  *   path: 사이트 안 주소 / url: 외부 주소(새 창)
  *   startDate·endDate (YYYY-MM-DD 한국 날짜, 선택): 이 기간에만 노출 → 계절 기획전·제휴 홍보에 사용
  *   매거진 글 배너(관리자 지정)가 먼저 나오고 그 뒤에 이어짐. 모두 합쳐 5장 이하로 유지 (많으면 뒤쪽은 거의 보이지 않음)
+ *   theme: 배경색(navy·orange·teal·purple) 또는 photo(image 사진을 배경으로, imageCredit 에 출처)
  *   sponsored: true 이면 "광고" 표시 + 검색엔진에 광고 링크로 알림 (항공권·관광 홍보 등 제휴 배너)
  */
 export const PROMOTIONS = [
@@ -62,6 +63,13 @@ export const PROMOTIONS = [
         title: '새해 첫 해돋이, 정동진 새벽 동선부터 짜 두세요',
         description: '안목해변 커피거리와 초당순두부, 다음 날 정동진 해돋이까지. 강릉 1박 2일 코스를 그대로 가져가 고쳐 쓰세요.',
         linkLabel: '강릉 해돋이 코스 보기', path: '/articles/5',
+    },
+    {
+        id: 'winter-theme', theme: 'photo', label: '겨울 여행지', startDate: '2027-01-02', endDate: '2027-02-28',
+        title: '이번 겨울 어디 갈까? 눈꽃·스키·온천 모아 보기',
+        description: '평창 눈꽃, 속초와 부산 온천, 제주 동백까지. 1박 2일 코스를 골라 그대로 가져가 고쳐 쓰세요.',
+        linkLabel: '겨울 여행지 모아 보기', path: '/themes/winter',
+        image: 'https://tong.visitkorea.or.kr/cms/resource_photo/15/3477115_image2_1.jpg', imageCredit: '한국관광공사 (공공누리)',
     },
     {
         id: 'settle', theme: 'orange', label: '정산 계산기',
