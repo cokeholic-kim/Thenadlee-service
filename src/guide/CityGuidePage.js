@@ -51,7 +51,7 @@ const SpotSection = ({ label, cityName, month, spots }) => (spots.length === 0 ?
     <section className="city-guide__section">
         <h2>{month}월에 가 볼 만한 {label} 장소</h2>
         <ThemeLinks cityName={cityName} spots={spots} />
-        <ul className="city-guide__spots">{seasonalSpots(spots, month, SPOT_COUNT).map((spot) => (
+        <ul className="city-guide__spots">{seasonalSpots(spots, month, SPOT_COUNT, cityName).map((spot) => (
             <li key={spot.id}>
                 <span className="city-guide__thumb">{spot.imageUrl ? <img src={spot.imageUrl} alt={spot.spotName} loading="lazy" referrerPolicy="no-referrer" /> : <SpotThumbPlaceholder category={spot.category} />}</span>
                 <strong>{spot.spotName}</strong>

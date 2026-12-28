@@ -9,6 +9,13 @@ test('계절에 맞는 종류 먼저, 장마철엔 비 와도 좋은 곳 맨 앞
     expect(seasonalSpots(spots, 4, 1)[0].category).toBe('NATURE');
 });
 
+test('스키장·온천 여행지는 겨울에 정해 둔 종류 먼저', () => {
+    const spots = [spot(1, 'MARKET'), spot(2, 'VIEW'), spot(3, 'ACTIVITY'), spot(4, 'NATURE')];
+    expect(seasonalSpots(spots, 1, 2, 'Pyeongchang').map((s) => s.category)).toEqual(['ACTIVITY', 'NATURE']);
+    expect(seasonalSpots(spots, 1, 1, 'Jeju')[0].category).toBe('MARKET');
+    expect(seasonalSpots(spots, 4, 1, 'Pyeongchang')[0].category).toBe('NATURE');
+});
+
 test('같은 순위면 달마다 다른 장소부터', () => {
     const spots = Array.from({ length: 10 }, (_, index) => spot(index + 1, 'NATURE'));
     const first = (month) => seasonalSpots(spots, month, 3).map((s) => s.id).join();

@@ -10,14 +10,14 @@ const SLIDE_MILLIS = 6000;
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-// 마우스를 올리거나 버튼에 초점이 있으면 멈춤, 움직임 줄이기 설정이면 자동으로 넘기지 않음
+// 점을 눌러 고르면 그때부터 다시 셈. 마우스를 올리거나 버튼에 초점이 있으면 멈춤, 움직임 줄이기 설정이면 자동으로 넘기지 않음
 const useAutoSlide = (count, paused) => {
     const [index, setIndex] = useState(0);
     useEffect(() => {
         if (count < 2 || paused || prefersReducedMotion()) return undefined;
         const timer = setInterval(() => setIndex((current) => (current + 1) % count), SLIDE_MILLIS);
         return () => clearInterval(timer);
-    }, [count, paused]);
+    }, [count, paused, index]);
     return [index, setIndex];
 };
 

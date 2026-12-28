@@ -8,7 +8,11 @@ const DAY_TEMPERATURE = /낮\s*(-?\d+)\s*도/;
 // 이 정도 차이는 "비슷해요"
 const SIMILAR_DEGREES = 1;
 
-const seasonCategories = (month) => seo.guideSeasons.find((season) => season.months.includes(month))?.categories || [];
+// 스키장·온천처럼 그 계절에 가는 이유가 뚜렷한 여행지는 seo.json 의 cityCategories 순서를 씀
+const seasonCategories = (month, cityName) => {
+    const season = seo.guideSeasons.find((item) => item.months.includes(month));
+    return season?.cityCategories?.[cityName] || season?.categories || [];
+};
 
 const spotRank = (spot, month, categories) => {
     if (seo.guideRainyMonths.includes(month) && (spot.tags || []).some((tag) => tag.key === RAINY_TAG)) return -1;
@@ -21,8 +25,8 @@ const ROTATE_STEP = 3;
 const rotatedIndex = (index, month, total) => (index - ((month * ROTATE_STEP) % total) + total) % total;
 
 /** 그달에 먼저 보여 줄 장소 순서 (같은 순위면 사진 있는 장소 먼저, 그다음 달마다 돌아가는 순서) */
-export const seasonalSpots = (spots, month, count) => {
-    const categories = seasonCategories(month);
+export const seasonalSpots = (spots, month, count, cityName) => {
+    const categories = seasonCategories(month, cityName);
     return spots
         .map((spot, index) => ({ spot, order: rotatedIndex(index, month, spots.length), rank: spotRank(spot, month, categories) }))
         .sort((a, b) => a.rank - b.rank || Number(Boolean(b.spot.imageUrl)) - Number(Boolean(a.spot.imageUrl)) || a.order - b.order)

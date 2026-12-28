@@ -81,7 +81,10 @@ const fillGuide = (template, cityName, info) => template.replaceAll('{city}', ci
 
 // 월별 가이드를 달마다 다르게 (화면의 src/guide/guideContent.js 와 같은 규칙):
 //   계절에 맞는 종류 먼저·장마철엔 rainy 태그 먼저, 지난달과 낮 기온 비교 문장
-const seasonCategories = (month) => seo.guideSeasons.find((season) => season.months.includes(month))?.categories || [];
+const seasonCategories = (month, cityName) => {
+    const season = seo.guideSeasons.find((item) => item.months.includes(month));
+    return season?.cityCategories?.[cityName] || season?.categories || [];
+};
 
 const spotRank = (spot, month, categories) => {
     if (seo.guideRainyMonths.includes(month) && (spot.tags || []).some((tag) => tag.key === 'rainy')) return -1;
@@ -92,8 +95,8 @@ const spotRank = (spot, month, categories) => {
 // 같은 순위 안에서는 달마다 다른 장소부터 (이달의 추천이 돌아가며 바뀜)
 const rotatedIndex = (index, month, total) => (index - ((month * 3) % total) + total) % total;
 
-const seasonalSpots = (spots, month, count) => {
-    const categories = seasonCategories(month);
+const seasonalSpots = (spots, month, count, cityName) => {
+    const categories = seasonCategories(month, cityName);
     return spots.map((spot, index) => ({ spot, order: rotatedIndex(index, month, spots.length), rank: spotRank(spot, month, categories) }))
         .sort((a, b) => a.rank - b.rank || Number(Boolean(b.spot.imageUrl)) - Number(Boolean(a.spot.imageUrl)) || a.order - b.order)
         .slice(0, count).map((item) => item.spot);
@@ -118,7 +121,7 @@ function guidePage(siteUrl, city, info) {
     const cityName = cityLabel(city);
     const url = `${siteUrl}/guide/${encodeURIComponent(city.name)}/${info.month}`;
     const months = guideMonths(city).map((item) => `<a href="/guide/${encodeURIComponent(city.name)}/${item.month}">${item.month}월</a>`).join(' ');
-    const spots = seasonalSpots(city.spots, info.month, GUIDE_SPOT_COUNT)
+    const spots = seasonalSpots(city.spots, info.month, GUIDE_SPOT_COUNT, city.name)
         .map((spot) => `<li><strong>${escapeHtml(spot.spotName)}</strong> ${escapeHtml(summary(spot.description, DETAIL_SUMMARY_LENGTH))}</li>`).join('');
     const change = temperatureChange(city.months || [], info.month);
     const lines = escapeHtml(info.description).split('\n').join('<br>') + (change ? `<br>${escapeHtml(change)}` : '');
