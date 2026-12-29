@@ -75,6 +75,8 @@ jobs:
           # 기존 코드의 경고가 CI 에서 에러로 처리되지 않도록 함
           CI: 'false'
           GENERATE_SOURCEMAP: 'false'
+          # 검색용 HTML 에 넣을 운영 자료를 끝내 읽지 못하면 업로드 전에 멈춤 (급히 배포해야 하면 Variables 에 false)
+          PRERENDER_REQUIRE_API: ${{ vars.PRERENDER_REQUIRE_API || 'true' }}
           REACT_APP_GOOGLE_API_KEY: ${{ secrets.REACT_APP_GOOGLE_API_KEY }}
           REACT_APP_WHEATHER_API_KEY: ${{ secrets.REACT_APP_WHEATHER_API_KEY }}
           REACT_APP_KAKAO_JS_KEY: ${{ secrets.REACT_APP_KAKAO_JS_KEY }}

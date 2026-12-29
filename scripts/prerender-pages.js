@@ -5,7 +5,7 @@
  *   제공은 root/.htaccess 가 담당 (/ → prerender/index.html, /map/도시 → prerender/map/도시.html, /spots/도시/종류·태그 → prerender/spots/도시/종류·태그.html,
  *   /editors/번호 → prerender/editors/번호.html, /themes/테마 → prerender/themes/테마.html)
  *   미리 만들지 않은 화면이 받는 기본 index.html 은 대표 주소(canonical)를 빼 둠 (첫 화면 주소로 남아 있으면 검색엔진이 중복으로 봄, 화면이 뜨면 주소별로 넣음)
- * 데이터는 운영 API(/back/cities, /back/place/spot/{도시})에서 받고, 받지 못하면 seo.json 의 도시 이름으로 제목·설명만 만듦
+ * 데이터는 운영 API 에서 받음 (public-data.js: 배포 때 받지 못하면 빌드를 멈추고, 로컬·PR 에서는 제목·설명만 만듦)
  */
 const fs = require('fs');
 const path = require('path');
@@ -13,42 +13,17 @@ const seo = require('../src/seo/seo.json');
 const { BUILD_DIR, resolveSiteUrl } = require('./site-url');
 const structured = require('./structured-data');
 const { escapeHtml, summary } = require('./html-text');
+const { loadPublicData } = require('./public-data');
 const { themePages, themeLinkItems, guideThemeLinks } = require('./theme-pages');
 
 const OUT_DIR = path.join(BUILD_DIR, 'prerender');
-const API_TIMEOUT_MS = 10000;
 const SPOT_SUMMARY_LENGTH = 90;
 // 종류별 추천·월별 가이드는 장소 설명을 더 길게 (페이지마다 다른 본문이 있어야 검색엔진이 색인함)
 const DETAIL_SUMMARY_LENGTH = 240;
 const GUIDE_SPOT_COUNT = 8;
-// 매거진 글 목록을 몇 쪽까지 읽을지 (한 쪽 12개)
-const ARTICLE_PAGE_LIMIT = 10;
 const PRERENDER_STYLE = '<style>.prerender{max-width:760px;margin:40px auto;padding:0 16px;color:#333;line-height:1.7;font-family:sans-serif}.prerender li{margin:6px 0}</style>';
 
 const absolute = (siteUrl, url) => (!url ? '' : /^https?:\/\//.test(url) ? url : `${siteUrl}${url}`);
-
-async function fetchBody(url) {
-    const response = await fetch(url, { signal: AbortSignal.timeout(API_TIMEOUT_MS) });
-    if (!response.ok) throw new Error(`${url} → ${response.status}`);
-    return (await response.json()).body;
-}
-
-// 공개 여행지와 도시별 추천 장소 (API 실패 시 seo.json 의 도시 목록, 장소 없음)
-//   도시별 장소 요청 실패도 여기서 잡도록 await 로 기다림 (await 없이 넘기면 try 밖에서 실패해 빌드가 멈춤)
-async function loadCities(apiUrl) {
-    try {
-        const cities = await fetchBody(`${apiUrl}/cities`);
-        return await Promise.all(cities.map(async (city) => ({
-            ...city,
-            spots: await fetchBody(`${apiUrl}/place/spot/${encodeURIComponent(city.name)}`),
-            itineraries: await fetchBody(`${apiUrl}/cities/${encodeURIComponent(city.name)}/itineraries`).catch(() => []),
-            months: await fetchBody(`${apiUrl}/place/month/${encodeURIComponent(city.name)}`).catch(() => []),
-        })));
-    } catch (error) {
-        console.warn(`[prerender] 운영 API 를 읽지 못해 제목·설명만 만듭니다: ${error.message}`);
-        return Object.keys(seo.cityNames).map((name) => ({ name, displayName: seo.cityNames[name], description: '', spots: [], itineraries: [], months: [] }));
-    }
-}
 
 // head 의 meta·canonical 값 교체 (index.html 에 이미 있는 태그만 대상)
 function setMeta(html, attribute, key, value) {
@@ -237,17 +212,6 @@ function homePage(siteUrl, cities, articles) {
     };
 }
 
-// 공개 프로필을 켠 에디터 (API 실패 시 없음)
-async function loadEditors(apiUrl) {
-    try {
-        const editors = await fetchBody(`${apiUrl}/editors`);
-        return await Promise.all(editors.map((editor) => fetchBody(`${apiUrl}/editors/${editor.id}`)));
-    } catch (error) {
-        console.warn(`[prerender] 에디터 목록을 읽지 못했습니다: ${error.message}`);
-        return [];
-    }
-}
-
 const editorDescription = (editor) => {
     const cities = editor.cities.map((city) => city.displayName).join(', ');
     return summary(editor.intro || `에디터 ${editor.nickName}님이 소개한 ${cities ? `${cities} ` : ''}장소와 공개 일정을 만나 보세요.`, 150);
@@ -266,22 +230,6 @@ function editorPage(siteUrl, editor) {
         body: `<main class="prerender"><h1>에디터 ${escapeHtml(editor.nickName)}</h1><p>${escapeHtml(editor.intro || '')}</p>`
             + `${spots ? `<h2>소개한 장소</h2><ul>${spots}</ul>` : ''}${plans ? `<h2>공개 일정</h2><ul>${plans}</ul>` : ''}</main>`,
     };
-}
-
-// 매거진 공개 글 최신순 (목록 페이지 링크·테마 모음용, API 실패 시 없음. 글 페이지 자체는 서버가 요청마다 만듦)
-async function loadArticles(apiUrl) {
-    try {
-        const articles = [];
-        for (let page = 1, hasMore = true; hasMore && page <= ARTICLE_PAGE_LIMIT; page += 1) {
-            const body = await fetchBody(`${apiUrl}/articles?page=${page}`);
-            articles.push(...body.items);
-            hasMore = body.hasMore;
-        }
-        return articles;
-    } catch (error) {
-        console.warn(`[prerender] 매거진 글을 읽지 못했습니다: ${error.message}`);
-        return [];
-    }
 }
 
 function articlesListPage(siteUrl, page, articles) {
@@ -324,9 +272,8 @@ function writeAppShell(template) {
 async function main() {
     const siteUrl = resolveSiteUrl();
     const template = withCanonical(fs.readFileSync(path.join(BUILD_DIR, 'index.html'), 'utf8'));
-    const cities = await loadCities((process.env.PRERENDER_API_URL || `${siteUrl}/back`).replace(/\/+$/, ''));
     const apiUrl = (process.env.PRERENDER_API_URL || `${siteUrl}/back`).replace(/\/+$/, '');
-    const [editors, articles] = [await loadEditors(apiUrl), await loadArticles(apiUrl)];
+    const { cities, editors, articles } = await loadPublicData(apiUrl);
     const categoryPages = cities.flatMap((city) => categoryGroups(city).map((group) => categoryPage(siteUrl, city, group)));
     const fixedPages = Object.values(seo.pages).map((page) => fixedPage(siteUrl, page, editors, articles));
     const guidePages = cities.flatMap((city) => guideMonths(city).map((info) => guidePage(siteUrl, city, info)));
