@@ -10,6 +10,7 @@ import { lookupPlanSpots } from '../api/communityApi';
 import { trackEvent } from '../analytics/analytics';
 import { isExternalPlace } from '../community/externalPlace';
 import { staysFromResponse } from './dayEnds';
+import { defaultTravelMode } from '../route/travelModes';
 
 // 저장된 머무는 시간 → { 장소 번호: 분 } (비어 있는 장소는 화면 기본값)
 const stayMinutesOf = (days) => Object.fromEntries(days.flatMap((day) => day.items)
@@ -32,18 +33,18 @@ const toItineraryInfo = (detail) => ({
 });
 
 // 새 일정으로 초기화 (기간·이동수단 기본값, 1일차만)
-const startFresh = (dispatch) => {
-    dispatch(resetItinerary());
+const startFresh = (dispatch, countryCode) => {
+    dispatch(resetItinerary(defaultTravelMode(countryCode)));
     dispatch(setDayCount(1));
 };
 
 // 담아 두었던 일정 되살리기: 그사이 삭제·숨김된 장소는 빼고(지도에서 찾아 담은 외부 장소는 목록에 없어도 유지), "새로 시작"으로 버릴 수 있게 알림
-const restoreDraft = (dispatch, draft, spotIds) => {
+const restoreDraft = (dispatch, draft, spotIds, countryCode) => {
     dispatch(setItineraryInfo(draft.itinerary));
     dispatch(loadDays(draft.days.map((spots) => spots.filter((spot) => spotIds.has(spot.id) || isExternalPlace(spot)))));
     toast('담아 두었던 장소를 다시 불러왔어요.', {
         actionLabel: '새로 시작',
-        onAction: () => { clearMapDraft(); startFresh(dispatch); dispatch(loadDays([[]])); },
+        onAction: () => { clearMapDraft(); startFresh(dispatch, countryCode); dispatch(loadDays([[]])); },
     });
 };
 
@@ -84,15 +85,15 @@ const loadSaved = (dispatch, itineraryId, isCancelled) => fetchItinerary(itinera
 /**
  * 지도 화면을 열 때 일정 준비: 같은 화면에서 담던 일정이 있으면 되살리고, 없으면 ?itinerary=ID 로 저장된 일정,
  * 그것도 없으면 ?plan= 공유 링크 일정을 불러옴 (모두 없으면 새 일정). 장소 목록(setRedo)이 먼저 채워진 뒤(spotsReady) 동작
- *   draft: 화면을 그릴 때 미리 읽어 둔 임시 일정 (효과 실행 중에 임시 보관이 덮어써도 영향 없게), spots: 지금 도시의 추천 장소, plan: decodePlan 결과
+ *   draft: 화면을 그릴 때 미리 읽어 둔 임시 일정 (효과 실행 중에 임시 보관이 덮어써도 영향 없게), spots: 지금 도시의 추천 장소, plan: decodePlan 결과, countryCode: 여행지 나라
  */
-const useItineraryLoader = ({ itineraryId, spotsReady, draft = null, spots = [], plan = null, cityName }) => {
+const useItineraryLoader = ({ itineraryId, spotsReady, draft = null, spots = [], plan = null, cityName, countryCode }) => {
     const dispatch = useDispatch();
     useEffect(() => {
         if (!spotsReady) return undefined;
-        startFresh(dispatch);
+        startFresh(dispatch, countryCode);
         if (draft && (!itineraryId || String(draft.itinerary?.id) === String(itineraryId))) {
-            restoreDraft(dispatch, draft, new Set(spots.map((spot) => spot.id)));
+            restoreDraft(dispatch, draft, new Set(spots.map((spot) => spot.id)), countryCode);
             return undefined;
         }
         let cancelled = false;

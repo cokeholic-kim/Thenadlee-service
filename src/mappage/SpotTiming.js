@@ -4,10 +4,10 @@ import { setStayMinutes } from '../modules/itinerary';
 import { STAY_OPTIONS, formatStay, travelModeLabel } from '../itinerary/timetable';
 import TransitLink from '../route/TransitLink';
 
-// 이전 장소에서 오는 이동 (경로를 못 찾은 구간은 "약", 대중교통 경로가 없는 나라는 Google 지도 링크)
+// 이전 장소에서 오는 이동 (경로를 못 찾은 구간은 "약", 대중교통 경로가 없는 나라는 노선을 볼 지도 링크)
 export const TravelLine = ({ travel }) => (
     <p className="plan-travel">
-        {travelModeLabel(travel.mode)} {travel.estimated ? '약 ' : ''}{formatStay(travel.minutes)} <TransitLink url={travel.transitUrl} />
+        {travelModeLabel(travel.mode)} {travel.estimated ? '약 ' : ''}{formatStay(travel.minutes)} <TransitLink link={travel.transitLink} />
     </p>
 );
 

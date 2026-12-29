@@ -18,7 +18,10 @@
         "Matsuyama": "마쓰야마",
         "Osaka": "오사카",
         "Tokyo": "도쿄",
-        "Fukuoka": "후쿠오카"
+        "Fukuoka": "후쿠오카",
+        "Danang": "다낭",
+        "Taipei": "타이베이",
+        "Shanghai": "상하이"
     },
     "cityTitle": "{city} 여행 일정 만들기",
     "cityDescription": "{city} 추천 여행지와 월별 여행 정보, 날씨를 확인하고 지도 위에서 나만의 {city} 여행 동선을 만들어 보세요.",
@@ -138,7 +141,15 @@
                 "VIEW",
                 "HERITAGE",
                 "STREET"
-            ]
+            ],
+            "cityCategories": {
+                "Danang": [
+                    "MARKET",
+                    "CULTURE",
+                    "HERITAGE",
+                    "STREET"
+                ]
+            }
         }
     ],
     "guideRainyMonths": [

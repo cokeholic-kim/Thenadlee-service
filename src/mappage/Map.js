@@ -78,7 +78,7 @@ const Map = () => {
     const draft = useMemo(() => readMapDraft(places, search), [places, search])
     // 공유 링크(?plan=)로 받은 일정 (로그인 없이 공유)
     const plan = useMemo(() => decodePlan(searchParams), [searchParams])
-    useItineraryLoader({ itineraryId: searchParams.get('itinerary'), spotsReady, draft, spots: markerData?.body || [], plan, cityName: places })
+    useItineraryLoader({ itineraryId: searchParams.get('itinerary'), spotsReady, draft, spots: markerData?.body || [], plan, cityName: places, countryCode: cityData?.body?.countryCode })
     useMapDraftSaver(places, search, spotsReady)
     useResumeSave(spotsReady, () => setSaving(true))
 

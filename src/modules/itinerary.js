@@ -16,7 +16,7 @@ const SET_STAYS = 'itinerary/SET_STAYS';
 // 2. 액션 생성 함수
 export const setTravelMode = (travelMode) => ({ type: SET_TRAVEL_MODE, travelMode });
 export const setItineraryInfo = (info) => ({ type: SET_INFO, info });
-export const resetItinerary = () => ({ type: RESET });
+export const resetItinerary = (travelMode = DEFAULT_TRAVEL_MODE) => ({ type: RESET, travelMode });
 export const setDayStartTime = (dayIndex, time) => ({ type: SET_DAY_START_TIME, dayIndex, time }); // 시간표: 일차별 출발 시각
 export const setStayMinutes = (spotId, minutes) => ({ type: SET_STAY_MINUTES, spotId, minutes }); // 시간표: 장소별 머무는 시간
 const setTripDates = (startDate, endDate) => ({ type: SET_TRIP_DATES, startDate, endDate });
@@ -81,7 +81,7 @@ export default function itinerary(state = initialState, action) {
         case SET_STAYS:
             return { ...state, stays: action.stays };
         case RESET:
-            return initialState;
+            return { ...initialState, travelMode: action.travelMode };
         default:
             return state;
     }

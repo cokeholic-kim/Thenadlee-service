@@ -34,7 +34,7 @@ const LegList = ({ legs, places }) => (
                 <span className={`route-panel__leg-info ${leg.fallback ? 'is-fallback' : ''}`}>
                     {legLabel(leg)} · {legInfo(leg)}
                 </span>
-                <TransitLink url={leg.transitUrl}>Google 지도에서 대중교통 보기</TransitLink>
+                <TransitLink link={leg.transitLink} showMapName />
             </li>
         ))}
     </ol>
@@ -62,7 +62,7 @@ const RouteSummary = ({ legs, places, loading }) => {
         <>
             <RouteTotal summary={summary} loading={loading} open={open} onToggle={() => setOpen(!open)} />
             {summary.hasFallback && <p className="route-panel__note">선택한 수단의 경로가 없는 구간은 다른 수단으로 표시했어요.</p>}
-            {summary.hasEstimated && <p className="route-panel__note">{TRANSIT_ESTIMATE_NOTE} 실제 노선은 "구간 보기"의 Google 지도 링크로 확인하세요.</p>}
+            {summary.hasEstimated && <p className="route-panel__note">{TRANSIT_ESTIMATE_NOTE} 실제 노선은 "구간 보기"의 지도 링크로 확인하세요.</p>}
             {summary.hasStraight && <p className="route-panel__note">경로를 찾지 못한 구간은 점선으로 표시했어요.</p>}
             {summary.needsLogin && <p className="route-panel__note">오늘 비로그인 길찾기 사용량을 다 써서 일부 구간을 직선으로 표시했어요. <Link to={loginPathHere()}>로그인</Link>하면 계속 볼 수 있어요.</p>}
             {open && <div className={loading ? 'is-stale' : ''}><LegList legs={legs} places={places} /></div>}

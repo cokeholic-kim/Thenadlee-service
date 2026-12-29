@@ -37,7 +37,7 @@ const toPoint = (spot) => ({ lat: Number(spot.lat), lng: Number(spot.lon) });
 const travelOf = (leg, from, to, travelMode) => {
     const mode = leg?.mode || travelMode;
     if (leg?.durationMillis != null) {
-        return { minutes: Math.round(leg.durationMillis / MILLIS_PER_MINUTE), estimated: Boolean(leg.estimated), mode, transitUrl: leg.transitUrl };
+        return { minutes: Math.round(leg.durationMillis / MILLIS_PER_MINUTE), estimated: Boolean(leg.estimated), mode, transitLink: leg.transitLink };
     }
     const meters = leg?.distanceMeters ?? straightDistance(toPoint(from), toPoint(to));
     return { minutes: estimateTravelMinutes(meters, mode), estimated: true, mode };

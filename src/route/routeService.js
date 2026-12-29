@@ -4,7 +4,8 @@ import { MAP_PROVIDERS } from '../map/mapProvider';
 import { FALLBACK_ORDER } from './travelModes';
 import { straightDistance } from './geoDistance';
 import { estimateTravelMinutes } from './estimateTravel';
-import { googleTransitUrl, hasTransitRoutes } from './transitSupport';
+import { hasTransitRoutes, transitLinkOf } from './transitSupport';
+import { nextMorning } from '../itinerary/tripDates';
 
 const GOOGLE_ROUTE_FIELDS = ['distanceMeters', 'durationMillis', 'path'];
 const TRANSIT_MODE = 'TRANSIT';
@@ -25,8 +26,9 @@ const readCoordinate = (value) => (typeof value === 'function' ? value() : value
 const toLatLng = (point) => ({ lat: readCoordinate(point.lat), lng: readCoordinate(point.lng) });
 
 // 출발 시각은 Google 대중교통에만 적용 (자동차에 넣으면 교통량 반영 상위 요금으로 과금, 카카오는 출발 시각 미지원)
+// 날짜를 모르면 다가오는 오전 9시 (지금 시각으로 물으면 밤에 볼 때 첫차까지 기다리는 시간이 이동 시간에 더해짐)
 const departureFor = (mode, departureTime, provider) =>
-    (mode === TRANSIT_MODE && provider === MAP_PROVIDERS.GOOGLE ? departureTime : null);
+    (mode === TRANSIT_MODE && provider === MAP_PROVIDERS.GOOGLE ? departureTime || nextMorning() : null);
 
 const cacheKey = (origin, destination, mode, departureTime, provider) =>
     `${provider}:${origin.lat},${origin.lng}>${destination.lat},${destination.lng}@${mode}#${departureTime?.getTime() ?? 'now'}`;
@@ -84,8 +86,8 @@ const straightLeg = (origin, destination, needsLogin) => ({
     path: [origin, destination],
 });
 
-// 대중교통 경로를 받을 수 없는 나라: 직선 + 어림 시간, 실제 노선은 Google 지도 링크로
-const estimatedTransitLeg = (origin, destination) => {
+// 대중교통 경로를 받을 수 없는 나라: 직선 + 어림 시간, 실제 노선은 그 나라에서 쓰는 지도 링크로
+const estimatedTransitLeg = (origin, destination, countryCode) => {
     const distanceMeters = straightDistance(origin, destination);
     return {
         mode: TRANSIT_MODE,
@@ -95,14 +97,14 @@ const estimatedTransitLeg = (origin, destination) => {
         distanceMeters,
         durationMillis: estimateTravelMinutes(distanceMeters, TRANSIT_MODE) * MINUTE_MILLIS,
         path: [origin, destination],
-        transitUrl: googleTransitUrl(origin, destination),
+        transitLink: transitLinkOf(countryCode, origin, destination),
     };
 };
 
-const transitLegWithoutRoutes = async (origin, destination, provider) => {
+const transitLegWithoutRoutes = async (origin, destination, provider, countryCode) => {
     const walkable = straightDistance(origin, destination) <= WALKABLE_METERS;
     const walk = walkable ? await requestRoute(origin, destination, WALKING_MODE, null, provider) : null;
-    return walk && walk !== LOGIN_REQUIRED ? { ...walk, straight: false, fallback: false } : estimatedTransitLeg(origin, destination);
+    return walk && walk !== LOGIN_REQUIRED ? { ...walk, straight: false, fallback: false } : estimatedTransitLeg(origin, destination, countryCode);
 };
 
 // 선택한 수단 → 나머지 수단 순서 (대중교통 경로가 없는 나라에는 대중교통을 묻지 않음)
@@ -111,11 +113,11 @@ const candidateModes = (preferredMode, transitAvailable) => [preferredMode, ...F
 
 /**
  * 한 구간의 경로. 선택한 수단 → 나머지 수단 순으로 시도하고, 모두 없으면 직선
- * provider: 'google'(해외) | 'kakao'(국내), countryCode: 여행지 나라 (일본은 대중교통을 어림으로)
+ * provider: 'google'(해외) | 'kakao'(국내), countryCode: 여행지 나라 (일본·중국은 대중교통을 어림으로)
  */
 export const computeLeg = async (origin, destination, preferredMode, departureTime = null, provider = MAP_PROVIDERS.GOOGLE, countryCode = null) => {
     const transitAvailable = hasTransitRoutes(countryCode);
-    if (preferredMode === TRANSIT_MODE && !transitAvailable) return transitLegWithoutRoutes(origin, destination, provider);
+    if (preferredMode === TRANSIT_MODE && !transitAvailable) return transitLegWithoutRoutes(origin, destination, provider, countryCode);
     const candidates = candidateModes(preferredMode, transitAvailable);
     let needsLogin = false;
     for (const mode of candidates) {

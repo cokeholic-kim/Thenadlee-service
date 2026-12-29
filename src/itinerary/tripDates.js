@@ -29,7 +29,15 @@ export const dateOfDay = (startDate, dayIndex) => {
 
 const DEFAULT_DEPARTURE_HOUR = 9;
 
-// 대중교통 경로 계산용 출발 시각: 그 일차 오전 9시 (지난 시각이면 현재 시각 기준으로 계산하도록 null)
+// 여행 날짜를 모를 때 쓰는 출발 시각: 다가오는 오전 9시
+export const nextMorning = (now = new Date()) => {
+    const morning = new Date(now);
+    morning.setHours(DEFAULT_DEPARTURE_HOUR, 0, 0, 0);
+    if (morning <= now) morning.setDate(morning.getDate() + 1);
+    return morning;
+};
+
+// 대중교통 경로 계산용 출발 시각: 그 일차 오전 9시 (지난 날짜면 null → 다가오는 오전 9시로 계산)
 export const departureTimeOfDay = (startDate, dayIndex) => {
     const date = dateOfDay(startDate, dayIndex);
     if (!date) return null;
