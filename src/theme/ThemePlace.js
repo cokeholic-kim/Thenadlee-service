@@ -7,7 +7,7 @@ import ItineraryCard from '../article/ItineraryCard';
 import { ARTICLES_PATH, articlePath } from '../article/articlePaths';
 import { guidePath } from '../guide/guidePaths';
 import { themeSpotPath } from '../itinerary/planLink';
-import { guideMonthOf, pickSpots, toItineraryCard } from './themeContent';
+import { findPlaceArticle, guideMonthOf, itineraryIdOf, pickSpots, toItineraryCard } from './themeContent';
 
 // 누른 뒤 지도에서 일정을 시작한 횟수 (값은 여행지 이름과 방법만)
 const trackStart = (city, method) => trackEvent('start_from_theme', { city, method });
@@ -25,14 +25,14 @@ const ThemeSpot = ({ spot, city }) => (
     </li>
 );
 
-const PlaceItineraries = ({ place, itineraries }) => place.itineraries
-    .map(({ id, photoSpot }) => toItineraryCard(itineraries[id], photoSpot)).filter(Boolean)
+const PlaceItineraries = ({ place, plans, itineraries }) => place.itineraries
+    .map((item) => toItineraryCard(itineraries[itineraryIdOf(item, plans[place.city])], item.photoSpot)).filter(Boolean)
     .map((card) => <ItineraryCard key={card.id} itinerary={card} onStart={() => trackStart(place.city, 'itinerary')} />);
 
-// 글이 최신 목록에서 밀려났거나 숨겨졌으면 그 여행지 글 목록으로
+// 글이 목록에서 밀려났거나 숨겨졌으면 그 여행지 글 목록으로
 const PlaceLinks = ({ place, theme, articles, today }) => {
     const label = CITY_NAMES[place.city] || place.city;
-    const article = articles.find((item) => item.id === place.articleId);
+    const article = findPlaceArticle(place, articles);
     const month = guideMonthOf(theme, today);
     return (
         <p className="theme-place__links">
@@ -51,7 +51,7 @@ const ThemePlace = ({ place, theme, data, today }) => {
             <p className="theme-place__text">{place.text}</p>
             {data.loading && <p className="theme-place__loading">장소를 불러오는 중…</p>}
             {spots.length > 0 && <ul className="theme-spots">{spots.map((spot) => <ThemeSpot key={spot.id} spot={spot} city={place.city} />)}</ul>}
-            <PlaceItineraries place={place} itineraries={data.itineraries} />
+            <PlaceItineraries place={place} plans={data.plans} itineraries={data.itineraries} />
             <PlaceLinks place={place} theme={theme} articles={data.articles} today={today} />
         </article>
     );

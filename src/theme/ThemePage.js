@@ -63,7 +63,7 @@ const ThemeBody = ({ theme }) => {
     );
 };
 
-// 계절 테마 모음 (/themes/winter): 여행지별로 흩어진 장소·공개 일정·글을 테마로 묶어 지도에서 바로 일정을 시작하게 함
+// 테마 모음 (/themes/winter·japan): 여행지별로 흩어진 장소·공개 일정·글을 테마로 묶어 지도에서 바로 일정을 시작하게 함
 const ThemePage = () => {
     const { theme: key } = useParams();
     const theme = useMemo(() => findTheme(key), [key]);

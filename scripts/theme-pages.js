@@ -1,6 +1,6 @@
 /**
- * 계절 테마 모음(/themes/winter)의 검색엔진용 HTML — prerender-pages.js 가 부름
- *   내용은 화면과 같은 설정(src/theme/themes.json). 장소는 이름, 일정·글은 번호로 찾고 지금 공개된 것만 넣음 (화면의 src/theme/themeContent.js 와 같은 규칙)
+ * 테마 모음(/themes/winter·japan)의 검색엔진용 HTML — prerender-pages.js 가 부름
+ *   내용은 화면과 같은 설정(src/theme/themes.json). 장소는 이름, 일정·글은 번호나 제목으로 찾고 지금 공개된 것만 넣음 (화면의 src/theme/themeContent.js 와 같은 규칙)
  *   설정한 장소·일정을 찾지 못하면 빌드 기록에 남김 (이름을 바꿨거나 숨긴 경우 themes.json 도 고쳐야 함)
  */
 const seo = require('../src/seo/seo.json');
@@ -26,10 +26,13 @@ function pick(wanted, list, matches, what) {
     }).filter(Boolean);
 }
 
+// 번호로 적었으면 번호, 글자로 적었으면 제목이 같은 것
+const isSame = (item, value) => (typeof value === 'number' ? item.id === value : item.title === value);
+
 function placeHtml(place, city, articles) {
     const spots = pick(place.spots, city?.spots || [], (spot, name) => spot.spotName === name, `${label(place.city)} 장소`);
-    const plans = pick(place.itineraries.map((item) => item.id), city?.itineraries || [], (plan, id) => plan.id === id, `${label(place.city)} 일정`);
-    const article = articles.find((item) => item.id === place.articleId);
+    const plans = pick(place.itineraries.map((item) => item.id || item.title), city?.itineraries || [], isSame, `${label(place.city)} 일정`);
+    const [article] = pick([place.articleTitle || place.articleId], articles, isSame, `${label(place.city)} 글`);
     const spotItems = spots.map((spot) => `<li><strong>${escapeHtml(spot.spotName)}</strong> ${escapeHtml(summary(spot.description, SPOT_SUMMARY_LENGTH))}</li>`).join('');
     const links = plans.map((plan) => linkItem(`/itinerary/${plan.id}`, plan.title, `${plan.dayCount}일 일정`)).join('')
         + (article ? linkItem(`/articles/${article.id}`, article.title) : '')

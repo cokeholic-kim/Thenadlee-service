@@ -1,6 +1,8 @@
 import THEMES from './themes.json';
 import SEO from '../seo/seo.json';
-import { festivalPeriod, findTheme, guideMonthOf, pickSpots, themeCities, themeItineraryIds, themesOfMonth, toItineraryCard, visibleFestivals } from './themeContent';
+import {
+    festivalPeriod, findPlaceArticle, findTheme, guideMonthOf, pickSpots, themeCities, themeItineraryIds, themesOfMonth, titleLookupCities, toItineraryCard, visibleFestivals,
+} from './themeContent';
 
 const festivals = [
     { name: '송어', startDate: '2027-01-08', endDate: '2027-02-09' },
@@ -30,11 +32,26 @@ test('일정 카드: 공개 일정만, 정한 장소 사진 먼저', () => {
     expect(toItineraryCard(null)).toBeNull();
 });
 
+test('일정·글은 번호나 제목으로 찾고, 없는 것은 뺌', () => {
+    const theme = { sections: [{ places: [
+        { city: 'Busan', itineraries: [{ id: 7 }] },
+        { city: 'Osaka', itineraries: [{ title: '오사카 3박 4일' }, { title: '없는 일정' }] },
+    ] }] };
+    expect(titleLookupCities(theme)).toEqual(['Osaka']);
+    expect(themeItineraryIds(theme, { Osaka: [{ id: 41, title: '오사카 3박 4일' }] })).toEqual([7, 41]);
+    expect(themeItineraryIds(theme)).toEqual([7]);
+    const articles = [{ id: 3, title: '부산' }, { id: 20, title: '오사카' }];
+    expect(findPlaceArticle({ articleId: 3 }, articles).id).toBe(3);
+    expect(findPlaceArticle({ articleTitle: '오사카' }, articles).id).toBe(20);
+    expect(findPlaceArticle({ articleTitle: '숨긴 글' }, articles)).toBeUndefined();
+});
+
 test('테마의 달에만 소개하고, 여행지를 주면 그 여행지가 있는 테마만', () => {
-    expect(themesOfMonth(1).map((theme) => theme.key)).toEqual(['winter']);
+    expect(themesOfMonth(1).map((theme) => theme.key)).toEqual(['winter', 'japan']);
+    expect(themesOfMonth(1, 'Osaka').map((theme) => theme.key)).toEqual(['japan']);
     expect(themesOfMonth(1, 'Pyeongchang')).toHaveLength(1);
     expect(themesOfMonth(1, 'Vancouver')).toEqual([]);
-    expect(themesOfMonth(7)).toEqual([]);
+    expect(themesOfMonth(7).map((theme) => theme.key)).toEqual(['japan']);
     expect(guideMonthOf(findTheme('winter'), '2027-02-03')).toBe(2);
     expect(guideMonthOf(findTheme('winter'), '2027-07-03')).toBe(12);
     expect(findTheme('toString')).toBeNull();
@@ -45,6 +62,6 @@ test('themes.json: 여행지 이름·칸 번호가 올바름', () => {
         themeCities(theme).concat(theme.festivals.map((item) => item.city)).forEach((city) => expect(SEO.cityNames).toHaveProperty(city));
         expect(new Set(theme.sections.map((section) => section.id)).size).toBe(theme.sections.length);
         theme.festivals.forEach((item) => expect(item.startDate <= item.endDate).toBe(true));
-        expect(themeItineraryIds(theme).length).toBeGreaterThan(0);
+        expect(themeItineraryIds(theme).length + titleLookupCities(theme).length).toBeGreaterThan(0);
     });
 });

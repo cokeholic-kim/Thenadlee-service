@@ -21,6 +21,8 @@ const SPOT_SUMMARY_LENGTH = 90;
 // 종류별 추천·월별 가이드는 장소 설명을 더 길게 (페이지마다 다른 본문이 있어야 검색엔진이 색인함)
 const DETAIL_SUMMARY_LENGTH = 240;
 const GUIDE_SPOT_COUNT = 8;
+// 매거진 글 목록을 몇 쪽까지 읽을지 (한 쪽 12개)
+const ARTICLE_PAGE_LIMIT = 10;
 const PRERENDER_STYLE = '<style>.prerender{max-width:760px;margin:40px auto;padding:0 16px;color:#333;line-height:1.7;font-family:sans-serif}.prerender li{margin:6px 0}</style>';
 
 const absolute = (siteUrl, url) => (!url ? '' : /^https?:\/\//.test(url) ? url : `${siteUrl}${url}`);
@@ -220,7 +222,7 @@ function cityJsonLd(city, url, image) {
 
 const articleLinks = (articles) => articles.map((article) => `<li><a href="/articles/${article.id}">${escapeHtml(article.title)}</a> ${escapeHtml(article.summary || '')}</li>`).join('');
 
-// 첫 화면: 여행지 + 계절 테마 모음 + 매거진 최신 글 링크 (검색 로봇이 첫 화면에서 바로 찾아가도록)
+// 첫 화면: 여행지 + 테마 모음 + 매거진 최신 글 링크 (검색 로봇이 첫 화면에서 바로 찾아가도록)
 function homePage(siteUrl, cities, articles) {
     const links = cities.map((city) => {
         const cityName = cityLabel(city);
@@ -266,10 +268,16 @@ function editorPage(siteUrl, editor) {
     };
 }
 
-// 매거진 최신 공개 글 (목록 페이지 링크용, API 실패 시 없음. 글 페이지 자체는 서버가 요청마다 만듦)
+// 매거진 공개 글 최신순 (목록 페이지 링크·테마 모음용, API 실패 시 없음. 글 페이지 자체는 서버가 요청마다 만듦)
 async function loadArticles(apiUrl) {
     try {
-        return (await fetchBody(`${apiUrl}/articles`)).items;
+        const articles = [];
+        for (let page = 1, hasMore = true; hasMore && page <= ARTICLE_PAGE_LIMIT; page += 1) {
+            const body = await fetchBody(`${apiUrl}/articles?page=${page}`);
+            articles.push(...body.items);
+            hasMore = body.hasMore;
+        }
+        return articles;
     } catch (error) {
         console.warn(`[prerender] 매거진 글을 읽지 못했습니다: ${error.message}`);
         return [];

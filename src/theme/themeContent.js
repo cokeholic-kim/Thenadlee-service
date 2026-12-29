@@ -1,7 +1,8 @@
 import THEMES from './themes.json';
 
 // 테마 모음 페이지 내용은 themes.json 한 곳에서만 고침
-//   장소는 이름으로 찾음(운영·로컬 번호가 다름), 일정·글은 번호. 숨김·비공개로 바뀐 것은 화면에서 빠짐
+//   장소는 이름으로 찾음(운영·로컬 번호가 다름), 일정·글은 번호(id, articleId) 또는 제목(title, articleTitle). 숨김·비공개로 바뀐 것은 화면에서 빠짐
+//   제목으로 찾는 일정은 그 여행지의 추천일정 목록(상위 일부)에 있어야 함
 //   빌드 때 미리 만드는 HTML(scripts/theme-pages.js)도 같은 설정·규칙을 씀
 const SPOT_NAME_COUNT = 6;
 
@@ -17,7 +18,19 @@ const places = (theme) => theme.sections.flatMap((section) => section.places);
 
 export const themeCities = (theme) => [...new Set(places(theme).map((place) => place.city))];
 
-export const themeItineraryIds = (theme) => [...new Set(places(theme).flatMap((place) => place.itineraries.map((item) => item.id)))];
+/** 일정을 제목으로 적어 둔 여행지 (번호를 찾으려고 그 여행지 공개 일정 목록을 불러옴) */
+export const titleLookupCities = (theme) => [...new Set(places(theme)
+    .filter((place) => place.itineraries.some((item) => !item.id)).map((place) => place.city))];
+
+/** 설정에 적은 일정의 번호. plans: 그 여행지의 공개 일정 목록 (못 찾으면 undefined) */
+export const itineraryIdOf = (item, plans = []) => item.id || plans.find((plan) => plan.title === item.title)?.id;
+
+/** plans: { 여행지: 공개 일정 목록 } */
+export const themeItineraryIds = (theme, plans = {}) => [...new Set(places(theme)
+    .flatMap((place) => place.itineraries.map((item) => itineraryIdOf(item, plans[place.city]))))].filter(Boolean);
+
+export const findPlaceArticle = (place, articles) => articles
+    .find((article) => (place.articleTitle ? article.title === place.articleTitle : article.id === place.articleId));
 
 /** 설정에 적은 순서대로, 지금 공개된 장소만 */
 export const pickSpots = (names, spots = []) => names.map((name) => spots.find((spot) => spot.spotName === name)).filter(Boolean);
