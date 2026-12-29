@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import PageLayout from '../components/PageLayout';
+import { useNewVersionOnMissing } from '../pwa/newVersionPage';
 import usePageMeta from '../seo/usePageMeta';
 import { CITY_NAMES, PAGE_META, spotCategoryPageMeta } from '../seo/pageMeta';
 import { PAGE_KINDS, resolveSpotPage, spotPageOptions } from './spotPageKind';
@@ -92,6 +93,7 @@ const SpotCategoryPage = () => {
     // 불러오는 중·불러오기 실패(서버 404 제외)는 "없음"으로 단정하지 않음 → 색인 제외(noindex) 표시를 하지 않음
     const failed = Boolean(data.error && !data.notFound);
     usePageMeta(data.loading || failed ? null : found ? spotCategoryPageMeta(cityName, page.slug, list.length, page.name) : PAGE_META.notFound);
+    useNewVersionOnMissing(!data.loading && !failed && !found);
     return (
         <PageLayout>
             <div className="spot-category-page">

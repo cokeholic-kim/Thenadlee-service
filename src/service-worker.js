@@ -15,18 +15,20 @@ import { ExpirationPlugin } from 'workbox-expiration';
 import { createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
 import { CacheFirst } from 'workbox-strategies';
+import { FRESH_PARAM } from './pwa/freshParam';
 
 const SITE_IMAGE_CACHE = 'site-images';
 const SITE_IMAGE_MAX_ENTRIES = 60;
 const SITE_IMAGE_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
-// 화면 이동은 앱 화면(index.html)으로 처리하되, API·파일·확장자가 있는 주소는 제외
+// 화면 이동은 앱 화면(index.html)으로 처리하되, API·파일·확장자가 있는 주소와 서버에서 새로 받으려는 주소는 제외
 const NON_APP_PATH = /^\/(back|file)\/|\/[^/?]+\.[^/]+$/;
+const isAppPage = (url) => url.origin === self.location.origin && !NON_APP_PATH.test(url.pathname) && !url.searchParams.has(FRESH_PARAM);
 
 clientsClaim();
 precacheAndRoute(self.__WB_MANIFEST);
 
 registerRoute(
-    ({ request, url }) => request.mode === 'navigate' && url.origin === self.location.origin && !NON_APP_PATH.test(url.pathname),
+    ({ request, url }) => request.mode === 'navigate' && isAppPage(url),
     createHandlerBoundToURL(`${process.env.PUBLIC_URL}/index.html`),
 );
 

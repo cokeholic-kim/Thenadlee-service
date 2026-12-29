@@ -10,11 +10,13 @@ import { composeWithDevTools } from '@redux-devtools/extension';
 import thunk from 'redux-thunk';
 import { Provider } from 'react-redux';
 import PwaNotices from './pwa/PwaNotices';
+import { clearFreshParam } from './pwa/newVersionPage';
 import SessionExpiredNotice from './session/SessionExpiredNotice';
 import { installSessionExpiryHandler } from './session/sessionExpiry';
 
 const store = createStore(rooterReducer,composeWithDevTools(applyMiddleware(thunk)))
 installSessionExpiryHandler(store);
+clearFreshParam();
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
     <BrowserRouter basename={process.env.PUBLIC_URL} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>

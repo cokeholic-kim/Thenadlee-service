@@ -1,12 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import PageLayout from '../components/PageLayout';
+import { useNewVersionOnMissing } from '../pwa/newVersionPage';
 import usePageMeta from '../seo/usePageMeta';
 import { PAGE_META } from '../seo/pageMeta';
 import './policy/Policy.scss';
 
 const NotFound = () => {
     usePageMeta(PAGE_META.notFound);
+    useNewVersionOnMissing(true);
     return (
         <PageLayout>
             <article className="policy">

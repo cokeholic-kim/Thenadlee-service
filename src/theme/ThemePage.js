@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import PageLayout from '../components/PageLayout';
+import { useNewVersionOnMissing } from '../pwa/newVersionPage';
 import usePageMeta from '../seo/usePageMeta';
 import { PAGE_META, themePageMeta } from '../seo/pageMeta';
 import { koreaDate } from '../marketing/promotionPeriod';
@@ -68,6 +69,7 @@ const ThemePage = () => {
     const { theme: key } = useParams();
     const theme = useMemo(() => findTheme(key), [key]);
     usePageMeta(theme ? themePageMeta(theme) : PAGE_META.notFound);
+    useNewVersionOnMissing(!theme);
     return (
         <PageLayout>
             {theme ? <ThemeBody theme={theme} /> : <div className="theme-page theme-page__missing"><p>찾을 수 없는 페이지예요.</p><Link to="/">여행지 고르러 가기</Link></div>}
