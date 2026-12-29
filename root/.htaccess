@@ -26,6 +26,11 @@ ErrorDocument 404 /front/index.html
     # API, 정적 파일, 이미 front 로 재작성된 요청은 그대로 통과
     RewriteRule ^(back|file|front)(/|$) - [L]
 
+    # 미리 만든 HTML 에 JS·CSS 이름을 서버가 넣는 방식(front/page.php): 이용약관 한 화면에서 먼저 확인
+    RewriteCond %{DOCUMENT_ROOT}/front/page.php -f
+    RewriteCond %{DOCUMENT_ROOT}/front/pages/$1.html -f
+    RewriteRule ^(terms)/?$ front/page.php [L]
+
     # 빌드 때 미리 만든 페이지별 HTML
     RewriteRule ^$ front/prerender/index.html [L]
     RewriteCond %{DOCUMENT_ROOT}/front/prerender/$1.html -f

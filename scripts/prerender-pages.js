@@ -1,9 +1,10 @@
 /**
- * 빌드 후 공개 페이지별 HTML 을 미리 만듦 (build/prerender/...) — npm run build 의 postbuild 단계
+ * 빌드 후 공개 페이지별 HTML 을 미리 만듦 (build/pages/...) — npm run build 의 postbuild 단계
  *   검색 로봇(네이버·다음)과 링크 미리보기(카카오톡 등)는 JavaScript 를 거의 실행하지 않아 SPA 의 빈 index.html 만 보므로,
  *   페이지마다 제목·설명·대표 주소·대표 사진·구조화 데이터·본문 요약을 넣어 둠 (React 가 뜨면 본문은 실제 화면으로 바뀜)
- *   제공은 root/.htaccess 가 담당 (/ → prerender/index.html, /map/도시 → prerender/map/도시.html, /spots/도시/종류·태그 → prerender/spots/도시/종류·태그.html,
- *   /editors/번호 → prerender/editors/번호.html, /themes/테마 → prerender/themes/테마.html)
+ *   제공은 root/.htaccess → public/page.php 가 담당 (/ → pages/index.html, /map/도시 → pages/map/도시.html, /spots/도시/종류·태그 → pages/spots/도시/종류·태그.html,
+ *   /editors/번호 → pages/editors/번호.html, /themes/테마 → pages/themes/테마.html)
+ *   빌드마다 이름이 바뀌는 JS·CSS 태그는 넣지 않고 page.php 가 보낼 때 넣음 (app-assets.js) → 내용이 그대로인 페이지는 배포 때 다시 올라가지 않음
  *   미리 만들지 않은 화면이 받는 기본 index.html 은 대표 주소(canonical)를 빼 둠 (첫 화면 주소로 남아 있으면 검색엔진이 중복으로 봄, 화면이 뜨면 주소별로 넣음)
  * 데이터는 운영 API 에서 받음 (public-data.js: 배포 때 받지 못하면 빌드를 멈추고, 로컬·PR 에서는 제목·설명만 만듦)
  */
@@ -11,12 +12,15 @@ const fs = require('fs');
 const path = require('path');
 const seo = require('../src/seo/seo.json');
 const { BUILD_DIR, resolveSiteUrl } = require('./site-url');
+const { withoutAssets } = require('./app-assets');
 const structured = require('./structured-data');
 const { escapeHtml, summary } = require('./html-text');
 const { loadPublicData } = require('./public-data');
 const { themePages, themeLinkItems, guideThemeLinks } = require('./theme-pages');
 
-const OUT_DIR = path.join(BUILD_DIR, 'prerender');
+const OUT_DIR = path.join(BUILD_DIR, 'pages');
+// 방식을 바꾸는 동안만 함께 만드는 이전 방식 HTML (JS·CSS 이름이 들어 있음)
+const LEGACY_DIR = path.join(BUILD_DIR, 'prerender');
 const SPOT_SUMMARY_LENGTH = 90;
 // 종류별 추천·월별 가이드는 장소 설명을 더 길게 (페이지마다 다른 본문이 있어야 검색엔진이 색인함)
 const DETAIL_SUMMARY_LENGTH = 240;
@@ -269,6 +273,12 @@ function writeAppShell(template) {
     fs.writeFileSync(path.join(BUILD_DIR, 'index.html'), template.replace(/\s*<link[^>]*rel="canonical"[^>]*>/, ''));
 }
 
+function writePage(dir, file, html) {
+    const target = path.join(dir, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, html);
+}
+
 async function main() {
     const siteUrl = resolveSiteUrl();
     const template = withCanonical(fs.readFileSync(path.join(BUILD_DIR, 'index.html'), 'utf8'));
@@ -278,10 +288,10 @@ async function main() {
     const fixedPages = Object.values(seo.pages).map((page) => fixedPage(siteUrl, page, editors, articles));
     const guidePages = cities.flatMap((city) => guideMonths(city).map((info) => guidePage(siteUrl, city, info)));
     const pages = [homePage(siteUrl, cities, articles), ...cities.map((city) => cityPage(siteUrl, city)), ...categoryPages, ...guidePages, ...themePages(siteUrl, cities, articles), ...fixedPages, ...editors.map((editor) => editorPage(siteUrl, editor))];
+    const pageTemplate = withoutAssets(template);
     pages.forEach((page) => {
-        const target = path.join(OUT_DIR, page.file);
-        fs.mkdirSync(path.dirname(target), { recursive: true });
-        fs.writeFileSync(target, applyHead(template, page));
+        writePage(OUT_DIR, page.file, applyHead(pageTemplate, page));
+        writePage(LEGACY_DIR, page.file, applyHead(template, page));
     });
     writeAppShell(template);
     console.log(`[prerender] ${pages.length}개 페이지 생성 (장소 ${cities.reduce((sum, city) => sum + city.spots.length, 0)}곳, 에디터 ${editors.length}명)`);
