@@ -7,11 +7,11 @@ import { AddForm, MediaItemList } from './SpotMediaManager';
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 const POPULAR = { section: 'POPULAR' };
 
-// 화면에 실제로 보이는 영상 표시: 숨기지 않은 것 중 앞에서부터 limit 개 (고정한 것이 맨 앞)
+// 화면에 실제로 보이는 영상 표시: 숨기거나 자동으로 뺀 것이 아닌 것 중 앞에서부터 limit 개 (고정한 것이 맨 앞)
 const markShown = (items, limit) => {
     let shown = 0;
     return items.map((item) => {
-        const visible = !item.hidden && shown < limit;
+        const visible = !item.hidden && !item.filtered && shown < limit;
         if (visible) shown += 1;
         return { ...item, shown: visible };
     });
@@ -49,7 +49,7 @@ const CityMediaManager = ({ cityId }) => {
     return (
         <section className="admin-section">
             <h2>도시 영상</h2>
-            <p className="admin__hint">지도 화면 "여행 정보"의 영상 버튼에서 보이는 영상이에요. 검색 결과라 엉뚱한 영상이 섞이면 숨기고, 좋은 영상은 고정해 맨 앞에 보여 주세요. 구역마다 따로 적용돼요.</p>
+            <p className="admin__hint">지도 화면 "여행 정보"의 영상 버튼에서 보이는 영상이에요. 검색 결과라 엉뚱한 영상이 섞이면 숨기고, 좋은 영상은 고정해 맨 앞에 보여 주세요. 구역마다 따로 적용돼요. 업소 홍보나 다른 지역 축제로 보이는 영상은 "자동 제외"로 표시되고 화면에 나오지 않아요. 잘못 빠진 영상은 고정하면 다시 보여요.</p>
             <SectionPicker section={section} onChange={setSection} />
             {!media && <p className="admin-media__empty">영상을 불러오는 중…</p>}
             {media && (

@@ -13,6 +13,7 @@ const ItemState = ({ item }) => (
         {item.shown && <span className="admin-badge is-shown">화면에 보임</span>}
         {item.pinned && <span className="admin-badge">고정</span>}
         {item.hidden && <span className="admin-badge is-muted">숨김</span>}
+        {item.filtered && !item.hidden && <span className="admin-badge is-muted">자동 제외</span>}
     </>
 );
 
@@ -31,7 +32,7 @@ export const MediaItemList = ({ title, items, ...handlers }) => (
         <h4>{title} <span>{items.length}건</span></h4>
         <ul className="admin-media__list">
             {items.map((item) => (
-                <li key={item.url} className={item.hidden ? 'is-muted' : ''}>
+                <li key={item.url} className={item.hidden || item.filtered ? 'is-muted' : ''}>
                     <a href={item.url} target="_blank" rel="noopener noreferrer"><ItemState item={item} /> {item.title}</a>
                     <span>{[item.author, item.publishedAt].filter(Boolean).join(' · ')}</span>
                     <ItemButtons item={item} {...handlers} />
