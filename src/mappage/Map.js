@@ -93,7 +93,7 @@ const Map = () => {
             {blog && <Blogpopup setBlog={setBlog} place={cityData.body}/>}
             {recommend && <PublicItinerariesModal cityName={places} onClose={()=>setRecommend(false)}/>}
             {saving && <SaveItineraryModal cityName={places} onClose={()=>setSaving(false)}/>}
-            {sharing && <SharePlanModal cityName={places} region={cityData.body.region} onClose={()=>setSharing(false)}/>}
+            {sharing && <SharePlanModal cityName={places} city={cityData.body} onClose={()=>setSharing(false)}/>}
 
             <CreateSchedule place={cityData.body} marker={markerData.body} month={monthData.body}
                 toolbar={<MultiButton setBlog={setBlog} setRecommend={setRecommend} setSaving={setSaving} setSharing={setSharing}/>}/>

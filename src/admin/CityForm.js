@@ -11,11 +11,21 @@ const mapCheckUrl = (form) => (form.region === 'DOMESTIC'
     ? `https://map.kakao.com/link/map/${encodeURIComponent(form.displayName || form.name || '위치')},${form.lat},${form.lng}`
     : `https://www.google.com/maps?q=${form.lat},${form.lng}`);
 
+const OVERSEAS = 'OVERSEAS';
+const COUNTRY_CODE_LENGTH = 2;
+
+// 나라 코드 → 한국어 이름 (잘못된 코드는 빈 글자)
+const countryName = (code) => {
+    if (!/^[A-Z]{2}$/.test(code)) return '';
+    const name = new Intl.DisplayNames(['ko'], { type: 'region' }).of(code);
+    return name === code ? '' : name;
+};
+
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 
 export const emptyCityForm = () => ({
     name: '', displayName: '', lat: '', lng: '', description: '', titleImageUrl: '',
-    sortOrder: 0, isPublished: false, region: 'DOMESTIC', monthly: MONTHS.map((month) => ({ month, description: '' })),
+    sortOrder: 0, isPublished: false, region: 'DOMESTIC', countryCode: '', monthly: MONTHS.map((month) => ({ month, description: '' })),
 });
 
 export const toCityForm = (city) => ({
@@ -28,6 +38,7 @@ export const toCityForm = (city) => ({
     sortOrder: city.sortOrder,
     isPublished: city.isPublished,
     region: city.region,
+    countryCode: city.region === OVERSEAS ? city.countryCode : '',
     monthly: city.monthly.map((info) => ({ month: info.month, description: info.description || '' })),
 });
 
@@ -44,6 +55,14 @@ const MonthlyFields = ({ monthly, onChange }) => (
     </details>
 );
 
+// 해외 여행지의 나라 (일본은 대중교통 안내 방식이 다르고 메인에서 따로 묶임)
+const CountryField = ({ form, set }) => (form.region !== OVERSEAS ? null : (
+    <label>나라 코드 (영문 두 글자)
+        <input value={form.countryCode} onChange={(e) => set('countryCode', e.target.value.toUpperCase())} maxLength={COUNTRY_CODE_LENGTH} placeholder="예: JP" required />
+        <small>{countryName(form.countryCode) || '일본 JP, 싱가포르 SG, 베트남 VN'}</small>
+    </label>
+));
+
 const BasicFields = ({ form, set, isNew }) => (
     <>
         <label>영문 이름 (지도 주소 /map/이름)
@@ -59,6 +78,7 @@ const BasicFields = ({ form, set, isNew }) => (
                 </label>
             ))}
         </fieldset>
+        <CountryField form={form} set={set} />
         <label>표시 이름<input value={form.displayName} onChange={(e) => set('displayName', e.target.value)} placeholder="예: 대한민국 부산" required /></label>
         <div className="admin-form__row">
             <label>위도<input type="number" step="any" value={form.lat} onChange={(e) => set('lat', e.target.value)} required /></label>

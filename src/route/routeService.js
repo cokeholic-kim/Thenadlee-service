@@ -3,10 +3,16 @@ import { API_URL } from '../config/apiurl';
 import { MAP_PROVIDERS } from '../map/mapProvider';
 import { FALLBACK_ORDER } from './travelModes';
 import { straightDistance } from './geoDistance';
+import { estimateTravelMinutes } from './estimateTravel';
+import { googleTransitUrl, hasTransitRoutes } from './transitSupport';
 
 const GOOGLE_ROUTE_FIELDS = ['distanceMeters', 'durationMillis', 'path'];
 const TRANSIT_MODE = 'TRANSIT';
+const WALKING_MODE = 'WALKING';
 const SECOND_MILLIS = 1000;
+const MINUTE_MILLIS = 60 * SECOND_MILLIS;
+// 대중교통 경로가 없는 나라에서도 이 거리 안은 걸어가는 구간으로 보고 도보 경로를 표시
+const WALKABLE_METERS = 1000;
 // 서버가 비로그인 길찾기 몫을 다 썼다고 알려 준 경우 (로그인하면 계속 사용 가능)
 const LOGIN_REQUIRED_REASON = 'LOGIN_REQUIRED';
 const LOGIN_REQUIRED = Symbol('login-required');
@@ -78,12 +84,39 @@ const straightLeg = (origin, destination, needsLogin) => ({
     path: [origin, destination],
 });
 
+// 대중교통 경로를 받을 수 없는 나라: 직선 + 어림 시간, 실제 노선은 Google 지도 링크로
+const estimatedTransitLeg = (origin, destination) => {
+    const distanceMeters = straightDistance(origin, destination);
+    return {
+        mode: TRANSIT_MODE,
+        straight: true,
+        estimated: true,
+        fallback: false,
+        distanceMeters,
+        durationMillis: estimateTravelMinutes(distanceMeters, TRANSIT_MODE) * MINUTE_MILLIS,
+        path: [origin, destination],
+        transitUrl: googleTransitUrl(origin, destination),
+    };
+};
+
+const transitLegWithoutRoutes = async (origin, destination, provider) => {
+    const walkable = straightDistance(origin, destination) <= WALKABLE_METERS;
+    const walk = walkable ? await requestRoute(origin, destination, WALKING_MODE, null, provider) : null;
+    return walk && walk !== LOGIN_REQUIRED ? { ...walk, straight: false, fallback: false } : estimatedTransitLeg(origin, destination);
+};
+
+// 선택한 수단 → 나머지 수단 순서 (대중교통 경로가 없는 나라에는 대중교통을 묻지 않음)
+const candidateModes = (preferredMode, transitAvailable) => [preferredMode, ...FALLBACK_ORDER.filter((mode) => mode !== preferredMode)]
+    .filter((mode) => transitAvailable || mode !== TRANSIT_MODE);
+
 /**
  * 한 구간의 경로. 선택한 수단 → 나머지 수단 순으로 시도하고, 모두 없으면 직선
- * provider: 'google'(해외) | 'kakao'(국내)
+ * provider: 'google'(해외) | 'kakao'(국내), countryCode: 여행지 나라 (일본은 대중교통을 어림으로)
  */
-export const computeLeg = async (origin, destination, preferredMode, departureTime = null, provider = MAP_PROVIDERS.GOOGLE) => {
-    const candidates = [preferredMode, ...FALLBACK_ORDER.filter((mode) => mode !== preferredMode)];
+export const computeLeg = async (origin, destination, preferredMode, departureTime = null, provider = MAP_PROVIDERS.GOOGLE, countryCode = null) => {
+    const transitAvailable = hasTransitRoutes(countryCode);
+    if (preferredMode === TRANSIT_MODE && !transitAvailable) return transitLegWithoutRoutes(origin, destination, provider);
+    const candidates = candidateModes(preferredMode, transitAvailable);
     let needsLogin = false;
     for (const mode of candidates) {
         const route = await requestRoute(origin, destination, mode, departureTime, provider);

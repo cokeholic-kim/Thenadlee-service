@@ -1,10 +1,11 @@
 import React from 'react';
 import { DEFAULT_START_TIME, formatStay, travelModeLabel } from '../itinerary/timetable';
+import TransitLink from '../route/TransitLink';
 
 const clockText = (clock) => `${clock.text}${clock.nextDay ? '(+1)' : ''}`;
 
 const TravelLine = ({ travel }) => (travel
-    ? <p className="day-timetable__travel">↓ {travelModeLabel(travel.mode)} {travel.estimated ? '약 ' : ''}{formatStay(travel.minutes)}</p> : null);
+    ? <p className="day-timetable__travel">↓ {travelModeLabel(travel.mode)} {travel.estimated ? '약 ' : ''}{formatStay(travel.minutes)} <TransitLink url={travel.transitUrl} /></p> : null);
 
 // 숙소 줄 (작성자 본인에게만 숙소가 있음): 숙소에서 나서는 시각 / 숙소 도착 시각
 const StayLine = ({ point, label, clock }) => (

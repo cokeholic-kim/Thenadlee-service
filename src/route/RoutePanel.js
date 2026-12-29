@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TRAVEL_MODES, findTravelMode } from './travelModes';
-import { formatDistance, formatDuration, summarizeLegs } from './formatRoute';
+import { TRANSIT_ESTIMATE_NOTE, formatDistance, formatDuration, summarizeLegs, totalDurationText } from './formatRoute';
+import TransitLink from './TransitLink';
 import './RoutePanel.scss';
 import { loginPathHere } from '../session/loginPath';
 
@@ -19,7 +20,11 @@ const ModeSelector = ({ travelMode, onChange }) => (
 
 // 로그인 후 지금 보던 화면으로 돌아오도록 next 를 붙임
 
-const legLabel = (leg) => (leg.straight ? '경로 없음(직선)' : findTravelMode(leg.mode)?.label);
+const legLabel = (leg) => (leg.straight && !leg.estimated ? '경로 없음(직선)' : findTravelMode(leg.mode)?.label);
+
+const legInfo = (leg) => (leg.estimated
+    ? [`약 ${formatDuration(leg.durationMillis)}`, `직선 ${formatDistance(leg.distanceMeters)}`]
+    : [formatDuration(leg.durationMillis), formatDistance(leg.distanceMeters)]).filter(Boolean).join(' · ');
 
 const LegList = ({ legs, places }) => (
     <ol className="route-panel__legs">
@@ -27,8 +32,9 @@ const LegList = ({ legs, places }) => (
             <li key={index}>
                 <span className="route-panel__leg-name">{places[index]?.spotName} → {places[index + 1]?.spotName}</span>
                 <span className={`route-panel__leg-info ${leg.fallback ? 'is-fallback' : ''}`}>
-                    {legLabel(leg)} · {[formatDuration(leg.durationMillis), formatDistance(leg.distanceMeters)].filter(Boolean).join(' · ')}
+                    {legLabel(leg)} · {legInfo(leg)}
                 </span>
+                <TransitLink url={leg.transitUrl}>Google 지도에서 대중교통 보기</TransitLink>
             </li>
         ))}
     </ol>
@@ -42,7 +48,7 @@ const LoadingText = ({ children }) => (
 const RouteTotal = ({ summary, loading, open, onToggle }) => (
     <button type="button" className={`route-panel__total${loading ? ' is-loading' : ''}`} onClick={onToggle} aria-expanded={open} aria-busy={loading}>
         {loading ? <LoadingText>경로를 다시 찾는 중…</LoadingText>
-            : <span>총 {formatDuration(summary.durationMillis) || '-'} · {formatDistance(summary.distanceMeters)}</span>}
+            : <span>총 {totalDurationText(summary)} · {formatDistance(summary.distanceMeters)}</span>}
         <span className="route-panel__toggle">{open ? '접기' : '구간 보기'}</span>
     </button>
 );
@@ -56,6 +62,7 @@ const RouteSummary = ({ legs, places, loading }) => {
         <>
             <RouteTotal summary={summary} loading={loading} open={open} onToggle={() => setOpen(!open)} />
             {summary.hasFallback && <p className="route-panel__note">선택한 수단의 경로가 없는 구간은 다른 수단으로 표시했어요.</p>}
+            {summary.hasEstimated && <p className="route-panel__note">{TRANSIT_ESTIMATE_NOTE} 실제 노선은 "구간 보기"의 Google 지도 링크로 확인하세요.</p>}
             {summary.hasStraight && <p className="route-panel__note">경로를 찾지 못한 구간은 점선으로 표시했어요.</p>}
             {summary.needsLogin && <p className="route-panel__note">오늘 비로그인 길찾기 사용량을 다 써서 일부 구간을 직선으로 표시했어요. <Link to={loginPathHere()}>로그인</Link>하면 계속 볼 수 있어요.</p>}
             {open && <div className={loading ? 'is-stale' : ''}><LegList legs={legs} places={places} /></div>}

@@ -22,7 +22,7 @@
             font-size: 16px;
         }
     }    
-    // 국내·해외 탭
+    // 국내·일본·다른 해외 탭
     .FindPlace_tabs{
         display: flex;
         justify-content: center;
@@ -175,6 +175,13 @@
 @media screen and (max-width: 768px) {
     .FindPlace .FindPlaceP {
         height: 150px;
+    }
+
+    // 탭 세 칸이 휴대폰 한 줄에 들어가게
+    .FindPlace .FindPlace_tabs button {
+        padding: 10px 14px;
+        font-size: 15px;
+        white-space: nowrap;
     }
 
     .FindPlace .city-grid {

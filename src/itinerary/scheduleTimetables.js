@@ -6,10 +6,10 @@ import { routePoints } from './dayEnds';
 //   숙소가 있으면(작성자 본인) 숙소에서 출발·숙소까지 구간도 포함
 const toPoint = (item) => ({ lat: Number(item.lat), lng: Number(item.lon) });
 
-const computeDayLegs = async (points, travelMode, provider) => {
+const computeDayLegs = async (points, { travelMode, countryCode }, provider) => {
     const legs = [];
     for (let index = 1; index < points.length; index += 1) {
-        legs.push(await computeLeg(toPoint(points[index - 1]), toPoint(points[index]), travelMode, null, provider));
+        legs.push(await computeLeg(toPoint(points[index - 1]), toPoint(points[index]), travelMode, null, provider, countryCode));
     }
     return legs;
 };
@@ -19,7 +19,7 @@ export const computeTimetables = async (itinerary, provider) => {
     const timetables = [];
     for (const [dayIndex, day] of itinerary.days.entries()) {
         const ends = day.items.length > 0 ? itineraryDayEnds(itinerary, dayIndex) : {};
-        const legs = await computeDayLegs(routePoints(day.items, ends), itinerary.travelMode, provider);
+        const legs = await computeDayLegs(routePoints(day.items, ends), itinerary, provider);
         timetables.push({ ...dayTimetable(day, legs, itinerary.travelMode, ends), ends });
     }
     return timetables;

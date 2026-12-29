@@ -1,0 +1,12 @@
+// Google 지도 대중교통 링크 (Map.scss 의 휴대폰 규칙이 폭·배치를 덮어쓰지 않도록 .map 아래도 지정)
+.transit-link,
+.map .transit-link {
+    display: inline-block;
+    width: auto;
+    padding: 2px 0;
+    color: var(--color-secondary-strong);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}

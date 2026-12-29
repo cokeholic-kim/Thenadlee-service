@@ -5,6 +5,7 @@ import { adminApi } from '../api/adminApi';
 import { getApiErrorMessage } from '../util/apiError';
 import AdminLayout from './AdminLayout';
 import { isAdmin } from './roles';
+import { cityGroupLabel } from '../util/cityGroups';
 import { toastError } from '../ui/feedback';
 
 const CityTable = ({ cities }) => (
@@ -16,7 +17,7 @@ const CityTable = ({ cities }) => (
             {cities.map((city) => (
                 <tr key={city.id}>
                     <td>{city.sortOrder}</td>
-                    <td>{city.region === 'DOMESTIC' ? '국내' : '해외'}</td>
+                    <td>{cityGroupLabel(city)}</td>
                     <td>{city.name}</td>
                     <td>{city.displayName}</td>
                     <td>{city.spotCount}곳</td>

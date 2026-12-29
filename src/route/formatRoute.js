@@ -23,10 +23,20 @@ const sumDurations = (legs) => {
     return timedLegs.length === 0 ? null : timedLegs.reduce((sum, leg) => sum + leg.durationMillis, 0);
 };
 
+export const TRANSIT_ESTIMATE_NOTE = '이 지역은 대중교통 경로를 지도에 그릴 수 없어 점선과 어림 시간으로 보여 드려요.';
+
+/** 합계 시간 (어림 구간이 섞이면 "약") */
+export const totalDurationText = (summary) => {
+    const text = formatDuration(summary.durationMillis);
+    return text && summary.hasEstimated ? `약 ${text}` : text || '-';
+};
+
 export const summarizeLegs = (legs) => ({
     durationMillis: sumDurations(legs),
     distanceMeters: legs.reduce((sum, leg) => sum + (leg.distanceMeters || 0), 0),
     hasFallback: legs.some((leg) => leg.fallback && !leg.straight),
-    hasStraight: legs.some((leg) => leg.straight),
+    hasStraight: legs.some((leg) => leg.straight && !leg.estimated),
+    // 대중교통 경로가 없는 나라의 어림 구간 (합계 시간도 어림)
+    hasEstimated: legs.some((leg) => leg.estimated),
     needsLogin: legs.some((leg) => leg.needsLogin),
 });

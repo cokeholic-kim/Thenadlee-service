@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { fetchCities } from '../api/cityApi';
 import { groupApi } from '../api/groupApi';
 import { confirmDialog } from '../ui/feedback';
+import { cityGroupLabel } from '../util/cityGroups';
 
 // 여행지·기간 확정은 셋을 함께 보내므로 바꾸지 않는 값은 현재 값을 그대로 보냄
 export const confirmPlan = (group, changes) => groupApi.confirm(group.id, {
@@ -41,7 +42,7 @@ const CandidatePicker = ({ options, onPick }) => {
             <ul>{options.map((city) => (
                 <li key={city.id}><button type="button" onClick={() => { onPick(city.id); setOpen(false); }}>
                     {city.titleImageUrl && <img src={city.titleImageUrl} alt="" loading="lazy" />}
-                    <span>{city.displayName}</span><em>{city.region === 'DOMESTIC' ? '국내' : '해외'}</em>
+                    <span>{city.displayName}</span><em>{cityGroupLabel(city)}</em>
                 </button></li>
             ))}</ul>
         </div>

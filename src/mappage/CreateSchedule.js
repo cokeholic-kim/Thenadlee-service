@@ -28,11 +28,11 @@ import useActiveDayEnds from "./useActiveDayEnds";
 const MAP_STYLE = { width: '100%', height: '100vh' };
 
 // 현재 일차의 실제 이동 경로: 숙소가 있으면 숙소 → 장소들 → 숙소 (이동수단은 사용자가 선택, 일정과 함께 저장)
-const useDayRoute = (places, provider) => {
+const useDayRoute = (places, provider, countryCode) => {
   const { travelMode, startDate } = useSelector(state => state.itinerary);
   const activeDay = useSelector(state => state.add.activeDay);
   const departureTime = useMemo(() => departureTimeOfDay(startDate, activeDay), [startDate, activeDay]);
-  const { legs, loading } = useRouteLegs(places, travelMode, true, departureTime, provider);
+  const { legs, loading } = useRouteLegs(places, travelMode, true, departureTime, provider, countryCode);
   return { travelMode, legs, loading };
 };
 
@@ -112,7 +112,7 @@ const ScheduleMap = ({ place, marker, month, provider, toolbar }) => {
   const ends = useActiveDayEnds();
   const points = useMemo(() => routePoints(places, ends), [places, ends]);
   // 경로(구간 이동 시간)는 지도와 시간표(내 일정)가 함께 씀
-  const route = useDayRoute(points, provider);
+  const route = useDayRoute(points, provider, place.countryCode);
   return (
     <>
       <LeftControlbar place={place} monthList={month} mobileHidden={panel !== MAP_PANELS.PLAN} route={route}/>

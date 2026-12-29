@@ -50,6 +50,7 @@ const FIELD_LABELS = {
     sortOrder: '순서',
     isPublished: '공개',
     region: '구분',
+    countryCode: '나라',
     title: '제목',
     summary: '요약',
     coverImageUrl: '표지 사진',

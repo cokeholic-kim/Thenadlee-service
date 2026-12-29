@@ -16,8 +16,8 @@ import '../itinerary/ItineraryExport.scss';
 import './SharePlanModal.scss';
 
 // 지금 담은 일정 → 일정표(시간표) 계산용 모양 (저장된 일정 상세와 같은 형태)
-const toItinerary = ({ days, info, title, cityName, region }) => ({
-    title, cityName, region, dayCount: days.length, travelMode: info.travelMode, startDate: info.startDate, endDate: info.endDate,
+const toItinerary = ({ days, info, title, city }) => ({
+    title, cityName: city.name, region: city.region, countryCode: city.countryCode, dayCount: days.length, travelMode: info.travelMode, startDate: info.startDate, endDate: info.endDate,
     days: days.map((spots, index) => ({
         dayNo: index + 1,
         startTime: info.dayStartTimes[index] || null,
@@ -71,17 +71,17 @@ const ShareActions = ({ meta, cardRef, fileName, canSaveImage }) => {
     );
 };
 
-const usePlanShare = (cityName, region) => {
+const usePlanShare = (cityName, city) => {
     const days = useSelector((state) => state.add.days);
     const info = useSelector((state) => state.itinerary);
     return useMemo(() => {
         const title = info.title || defaultTitle(cityName, days.length);
         const spots = days.flat();
-        const itinerary = toItinerary({ days, info, title, cityName, region });
+        const itinerary = toItinerary({ days, info, title, city: { ...city, name: cityName } });
         const description = `${days.length}일 · 장소 ${spots.length}곳 · ${findTravelMode(info.travelMode)?.label || ''}\n${spots.slice(0, 5).map((spot) => spot.spotName).join(' → ')}`;
         const url = planUrl(cityName, { days, stayMinutes: info.stayMinutes, dayStartTimes: info.dayStartTimes, travelMode: info.travelMode });
         return { url, itinerary, meta: { title, description, url, imageUrl: spots.find((spot) => spot.imageUrl)?.imageUrl } };
-    }, [days, info, cityName, region]);
+    }, [days, info, cityName, city]);
 };
 
 const ShareBody = ({ share }) => {
@@ -102,8 +102,8 @@ const ShareBody = ({ share }) => {
 };
 
 /** 지도 화면 "공유하기": 지금 담은 일정을 로그인 없이 링크(주소에 일정)·카카오톡·일정표 이미지로 (서버에 저장하지 않음) */
-const SharePlanModal = ({ cityName, region, onClose }) => {
-    const share = usePlanShare(cityName, region);
+const SharePlanModal = ({ cityName, city, onClose }) => {
+    const share = usePlanShare(cityName, city);
     return (
         <MapModal title="일정 공유하기" onClose={onClose} wide>
             {share.url ? <ShareBody share={share} /> : <p className="map-modal__message">장소를 먼저 담아 주세요. 담은 일정을 링크와 일정표 이미지로 보낼 수 있어요.</p>}
