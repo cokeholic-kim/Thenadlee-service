@@ -16,16 +16,28 @@ $promo-purple: linear-gradient(120deg, #4c1d95 0%, #7c4dce 100%);
         margin: 0;
         padding: 0;
         list-style: none;
-        transition: transform 0.5s ease;
+        // 손가락으로 밀면 한 장씩 멈춤. 위아래 화면 스크롤은 그대로
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar { display: none; }
     }
 
     &__slide {
         position: relative;
+        display: flex;
         flex: 0 0 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        box-sizing: border-box;
         min-height: 200px;
         padding: 36px 48px 48px;
         color: #fff;
         text-align: left;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
 
         &.is-teal { background: $promo-teal; }
         &.is-orange { background: $promo-orange; }
@@ -58,7 +70,8 @@ $promo-purple: linear-gradient(120deg, #4c1d95 0%, #7c4dce 100%);
     }
 
     &__link {
-        display: inline-block;
+        // 글 길이가 달라도 버튼 위치가 같게 배너 아래쪽에 맞춤
+        margin-top: auto;
         padding: 10px 20px;
         border-radius: 10px;
         background: #fff;
@@ -84,6 +97,7 @@ $promo-purple: linear-gradient(120deg, #4c1d95 0%, #7c4dce 100%);
         gap: 8px;
 
         button {
+            position: relative;
             width: 10px;
             height: 10px;
             padding: 0;
@@ -91,6 +105,13 @@ $promo-purple: linear-gradient(120deg, #4c1d95 0%, #7c4dce 100%);
             border-radius: 50%;
             background: rgba(255, 255, 255, 0.5);
             cursor: pointer;
+
+            // 점은 작게 보이되 손가락으로 누르기 쉽게 누르는 자리를 넓힘
+            &::after {
+                position: absolute;
+                inset: -14px -4px;
+                content: '';
+            }
 
             &.active {
                 width: 26px;
@@ -116,13 +137,11 @@ $promo-purple: linear-gradient(120deg, #4c1d95 0%, #7c4dce 100%);
         }
     }
 
+    // 긴 출처는 점과 겹치지 않게 점 왼쪽에서 줄을 바꿈
     .promoBanner__credit {
+        right: 140px;
+        bottom: 12px;
         left: 24px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .promoBanner__track {
-        transition: none;
+        line-height: 1.3;
     }
 }
