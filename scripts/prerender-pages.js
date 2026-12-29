@@ -19,8 +19,6 @@ const { loadPublicData } = require('./public-data');
 const { themePages, themeLinkItems, guideThemeLinks } = require('./theme-pages');
 
 const OUT_DIR = path.join(BUILD_DIR, 'pages');
-// 방식을 바꾸는 동안만 함께 만드는 이전 방식 HTML (JS·CSS 이름이 들어 있음)
-const LEGACY_DIR = path.join(BUILD_DIR, 'prerender');
 const SPOT_SUMMARY_LENGTH = 90;
 // 종류별 추천·월별 가이드는 장소 설명을 더 길게 (페이지마다 다른 본문이 있어야 검색엔진이 색인함)
 const DETAIL_SUMMARY_LENGTH = 240;
@@ -273,12 +271,6 @@ function writeAppShell(template) {
     fs.writeFileSync(path.join(BUILD_DIR, 'index.html'), template.replace(/\s*<link[^>]*rel="canonical"[^>]*>/, ''));
 }
 
-function writePage(dir, file, html) {
-    const target = path.join(dir, file);
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, html);
-}
-
 async function main() {
     const siteUrl = resolveSiteUrl();
     const template = withCanonical(fs.readFileSync(path.join(BUILD_DIR, 'index.html'), 'utf8'));
@@ -290,8 +282,9 @@ async function main() {
     const pages = [homePage(siteUrl, cities, articles), ...cities.map((city) => cityPage(siteUrl, city)), ...categoryPages, ...guidePages, ...themePages(siteUrl, cities, articles), ...fixedPages, ...editors.map((editor) => editorPage(siteUrl, editor))];
     const pageTemplate = withoutAssets(template);
     pages.forEach((page) => {
-        writePage(OUT_DIR, page.file, applyHead(pageTemplate, page));
-        writePage(LEGACY_DIR, page.file, applyHead(template, page));
+        const target = path.join(OUT_DIR, page.file);
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.writeFileSync(target, applyHead(pageTemplate, page));
     });
     writeAppShell(template);
     console.log(`[prerender] ${pages.length}개 페이지 생성 (장소 ${cities.reduce((sum, city) => sum + city.spots.length, 0)}곳, 에디터 ${editors.length}명)`);
