@@ -5,6 +5,7 @@
     "cityNames": {
         "Jeju": "제주",
         "Singapore": "싱가포르",
+        "Bangkok": "방콕",
         "Harbin": "하얼빈",
         "Vancouver": "밴쿠버",
         "Seoul": "서울",
@@ -134,7 +135,15 @@
                 "NATURE",
                 "ACTIVITY",
                 "VIEW"
-            ]
+            ],
+            "cityCategories": {
+                "Bangkok": [
+                    "CULTURE",
+                    "MARKET",
+                    "ACTIVITY",
+                    "HERITAGE"
+                ]
+            }
         },
         {
             "months": [
@@ -149,6 +158,12 @@
                 "STREET"
             ],
             "cityCategories": {
+                "Bangkok": [
+                    "CULTURE",
+                    "MARKET",
+                    "FOOD",
+                    "HERITAGE"
+                ],
                 "Danang": [
                     "MARKET",
                     "CULTURE",
