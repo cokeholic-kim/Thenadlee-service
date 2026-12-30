@@ -3,6 +3,7 @@ import { groupApi } from '../api/groupApi';
 import MapModal from '../community/MapModal';
 import { resizeImage } from '../admin/resizeImage';
 import { getApiErrorMessage } from '../util/apiError';
+import AlbumPhotoPicker from './AlbumPhotoPicker';
 import { PhotoTagFields, groupPhotos, VIEW_MODES } from './albumFormat';
 import './Album.scss';
 import { toastError, confirmDialog } from '../ui/feedback';
@@ -34,16 +35,19 @@ const useAlbum = (groupId) => {
 const EMPTY_TAGS = { dayNo: '', spotId: '', caption: '' };
 const toPayload = (tags) => ({ dayNo: tags.dayNo || null, spotId: tags.spotId || null, caption: tags.caption });
 
-// 고른 사진을 하나씩 줄여서 올리고 앨범에 등록 (일차·장소·기록은 모두에 똑같이 붙음)
+// 고른 사진을 하나씩 줄여서 올리고 앨범에 등록 (일차·장소·기록은 모두에 똑같이 붙음). 올리지 못하고 남은 사진을 돌려줌
 const useUpload = (groupId, run) => {
     const [progress, setProgress] = useState(null);
     const upload = async (files, tags) => {
-        for (let index = 0; index < files.length; index += 1) {
+        let index = 0;
+        for (; index < files.length; index += 1) {
+            const file = files[index];
             setProgress(`${index + 1} / ${files.length}`);
-            const ok = await run(async () => groupApi.addPhoto(groupId, await resizeImage(files[index]), toPayload(tags)));
+            const ok = await run(async () => groupApi.addPhoto(groupId, await resizeImage(file), toPayload(tags)));
             if (!ok) break;
         }
         setProgress(null);
+        return files.slice(index);
     };
     return { progress, upload };
 };
@@ -54,17 +58,16 @@ const UploadForm = ({ group, album, run }) => {
     const { progress, upload } = useUpload(group.id, run);
     const submit = async (e) => {
         e.preventDefault();
-        await upload(files, tags);
-        setFiles([]);
-        setTags(EMPTY_TAGS);
-        e.target.reset();
+        const remaining = await upload(files, tags);
+        setFiles(remaining);
+        if (remaining.length === 0) setTags(EMPTY_TAGS);
     };
     return (
         <form className="album-upload" onSubmit={submit}>
-            <label className="album-upload__file">사진 고르기 (여러 장 가능)<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => setFiles([...e.target.files])} /></label>
+            <AlbumPhotoPicker files={files} disabled={Boolean(progress)} onChange={setFiles} />
             <PhotoTagFields album={album} tags={tags} onChange={setTags} />
             <button type="submit" className="group-button is-primary" disabled={files.length === 0 || Boolean(progress)}>
-                {progress ? `올리는 중 ${progress}` : `${files.length}장 올리기`}
+                {progress ? `올리는 중 ${progress}` : (files.length > 0 ? `${files.length}장 올리기` : '올리기')}
             </button>
         </form>
     );
