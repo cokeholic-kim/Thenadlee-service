@@ -15,6 +15,7 @@
         "Jeonju": "전주",
         "Pyeongchang": "평창",
         "Sokcho": "속초",
+        "Muju": "무주",
         "Matsuyama": "마쓰야마",
         "Osaka": "오사카",
         "Tokyo": "도쿄",
@@ -96,6 +97,11 @@
                     "VIEW",
                     "MARKET",
                     "NATURE"
+                ],
+                "Muju": [
+                    "ACTIVITY",
+                    "CULTURE",
+                    "MARKET"
                 ],
                 "Matsuyama": [
                     "ACTIVITY",

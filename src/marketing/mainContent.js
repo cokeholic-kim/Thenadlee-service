@@ -67,7 +67,7 @@ export const PROMOTIONS = [
     {
         id: 'winter-theme', theme: 'photo', label: '겨울 여행지', startDate: '2027-01-02', endDate: '2027-02-28',
         title: '이번 겨울 어디 갈까? 눈꽃·스키·온천 모아 보기',
-        description: '평창 눈꽃, 속초와 부산 온천, 제주 동백까지. 1박 2일 코스를 골라 그대로 가져가 고쳐 쓰세요.',
+        description: '평창과 무주 눈꽃, 속초와 부산 온천, 제주 동백까지. 1박 2일 코스를 골라 그대로 가져가 고쳐 쓰세요.',
         linkLabel: '겨울 여행지 모아 보기', path: '/themes/winter',
         image: 'https://tong.visitkorea.or.kr/cms/resource_photo/15/3477115_image2_1.jpg', imageCredit: '한국관광공사 (공공누리)',
     },
