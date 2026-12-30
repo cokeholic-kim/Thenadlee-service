@@ -14,7 +14,7 @@ import { clientsClaim } from 'workbox-core';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
-import { CacheFirst } from 'workbox-strategies';
+import { CacheFirst, NetworkOnly } from 'workbox-strategies';
 import { FRESH_PARAM } from './pwa/freshParam';
 
 const SITE_IMAGE_CACHE = 'site-images';
@@ -25,6 +25,11 @@ const NON_APP_PATH = /^\/(back|file)\/|\/[^/?]+\.[^/]+$/;
 const isAppPage = (url) => url.origin === self.location.origin && !NON_APP_PATH.test(url.pathname) && !url.searchParams.has(FRESH_PARAM);
 
 clientsClaim();
+
+// 다른 화면 안에 끼워 넣은 창(iframe)은 저장해 둔 화면 대신 서버에서 받음
+// (예전에 저장한 화면에는 끼워 넣기를 막는 응답 헤더가 없을 수 있음. 아래 precacheAndRoute 보다 먼저 등록해야 적용됨)
+registerRoute(({ request }) => request.mode === 'navigate' && request.destination !== 'document', new NetworkOnly());
+
 precacheAndRoute(self.__WB_MANIFEST);
 
 registerRoute(

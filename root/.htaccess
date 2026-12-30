@@ -11,6 +11,26 @@ Options -Indexes
 DirectoryIndex index.html
 ErrorDocument 404 /front/index.html
 
+# 보안 응답 헤더: 아래 폴더(back, file, front)의 응답과 오류 화면에도 함께 붙음
+#   - 다른 사이트가 우리 화면을 iframe 으로 끼워 넣지 못하게 막음 (이웃 *.dothome.co.kr 사이트 포함, X-Frame-Options 는 예전 브라우저용)
+#   - 한 번 접속한 브라우저는 30일 동안 https 로만 접속 (이 주소에만 적용. 브라우저가 기억하므로 https 를 끄려면 먼저 max-age=0 으로 배포)
+<IfModule mod_headers.c>
+    Header always set Content-Security-Policy "frame-ancestors 'self'"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Strict-Transport-Security "max-age=2592000"
+</IfModule>
+
+# 배포 도구(FTP-Deploy-Action)가 서버에 남기는 파일 목록은 웹에서 열 수 없게 막음 (배포는 FTP 로 읽고 써서 영향 없음)
+<FilesMatch "^\.ftp-deploy-sync-state\.json$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
