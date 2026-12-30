@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { groupApi } from '../api/groupApi';
 import MapModal from '../community/MapModal';
+import { resizeImage } from '../admin/resizeImage';
 import { getApiErrorMessage } from '../util/apiError';
 import { PhotoTagFields, groupPhotos, VIEW_MODES } from './albumFormat';
 import './Album.scss';
@@ -22,7 +23,8 @@ const useAlbum = (groupId) => {
             setAlbum(await action());
             return true;
         } catch (error) {
-            toastError(getApiErrorMessage(error));
+            // 사진을 읽지 못한 오류(서버에 보내기 전)는 그 안내를 그대로 보여 줌
+            toastError(error.isAxiosError ? getApiErrorMessage(error) : error.message);
             return false;
         }
     };
@@ -32,13 +34,13 @@ const useAlbum = (groupId) => {
 const EMPTY_TAGS = { dayNo: '', spotId: '', caption: '' };
 const toPayload = (tags) => ({ dayNo: tags.dayNo || null, spotId: tags.spotId || null, caption: tags.caption });
 
-// 고른 사진을 하나씩 올리고 앨범에 등록 (일차·장소·기록은 모두에 똑같이 붙음)
+// 고른 사진을 하나씩 줄여서 올리고 앨범에 등록 (일차·장소·기록은 모두에 똑같이 붙음)
 const useUpload = (groupId, run) => {
     const [progress, setProgress] = useState(null);
     const upload = async (files, tags) => {
         for (let index = 0; index < files.length; index += 1) {
             setProgress(`${index + 1} / ${files.length}`);
-            const ok = await run(() => groupApi.addPhoto(groupId, files[index], toPayload(tags)));
+            const ok = await run(async () => groupApi.addPhoto(groupId, await resizeImage(files[index]), toPayload(tags)));
             if (!ok) break;
         }
         setProgress(null);
